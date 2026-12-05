@@ -65,7 +65,14 @@ Deno.serve(async (req: Request) => {
       continue;
     }
 
-    await admin.from("ai_agent_jobs").update({ status: "processing", attempts: job.attempts + 1, updated_at: new Date().toISOString() }).eq("id", job.id);
+    // Atomically claim the job so a manual CEO run and the scheduled worker cannot process it twice.
+    const { data: claimed, error: claimError } = await admin.from("ai_agent_jobs")
+      .update({ status: "processing", attempts: job.attempts + 1, updated_at: new Date().toISOString() })
+      .eq("id", job.id).eq("status", "pending").select("id").maybeSingle();
+    if (claimError || !claimed) {
+      outcomes.push({ job_id: job.id, status: "skipped", reason: "Already claimed by another worker." });
+      continue;
+    }
     const { data: run, error: runError } = await admin.from("ai_agent_runs").insert({
       job_id: job.id, project_id: project.id, department: job.department, status: "running"
     }).select("id").single();
@@ -114,12 +121,23 @@ Use 2-5 practical items at most. Do not send messages, submit applications, publ
         if (approvalError) throw approvalError;
       }
       await admin.from("ai_agent_runs").update({ status: "completed", result, completed_at: new Date().toISOString() }).eq("id", run.id);
-      await admin.from("ai_agent_jobs").update({ status: "completed", last_error: null, updated_at: new Date().toISOString() }).eq("id", job.id);
+      await admin.from("ai_agent_jobs").update({
+        status: "pending",
+        next_run_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+        last_error: null,
+        updated_at: new Date().toISOString()
+      }).eq("id", job.id);
       outcomes.push({ job_id: job.id, department: job.department, status: "completed", approvals_created: approvals.length });
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown agent error";
       await admin.from("ai_agent_runs").update({ status: "failed", error: message, completed_at: new Date().toISOString() }).eq("id", run.id);
-      await admin.from("ai_agent_jobs").update({ status: "failed", last_error: message, updated_at: new Date().toISOString() }).eq("id", job.id);
+      const retry = job.attempts + 1 < 4;
+      await admin.from("ai_agent_jobs").update({
+        status: retry ? "pending" : "failed",
+        next_run_at: new Date(Date.now() + Math.min(6, job.attempts + 1) * 30 * 60 * 1000).toISOString(),
+        last_error: message,
+        updated_at: new Date().toISOString()
+      }).eq("id", job.id);
       outcomes.push({ job_id: job.id, department: job.department, status: "failed", error: message });
     }
   }
