@@ -11,7 +11,6 @@ const sections = [
   { key: "news", label: "News", table: "company_updates", icon: Newspaper, fields: [{name:"title",label:"Headline",required:true},{name:"summary",label:"Short summary"},{name:"body",label:"Full story",type:"textarea"}], media:"image_url" }
 ];
 
-function 3DPlaceholder() { return null; }
 function FilmScene() {
   return <Canvas camera={{ position:[0,0,7], fov:48 }} dpr={[1,1.5]}>
     <ambientLight intensity={0.55}/><pointLight position={[4,4,5]} intensity={30} color="#d9a86c"/><pointLight position={[-4,-2,2]} intensity={12} color="#8b5c36"/>
