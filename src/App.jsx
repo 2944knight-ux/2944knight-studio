@@ -34,12 +34,32 @@ export default function App() {
   const [session,setSession]=useState(null), [profile,setProfile]=useState(null), [active,setActive]=useState("sponsors");
   const [records,setRecords]=useState({sponsors:[],team:[],projects:[],news:[]});
   const [tasks,setTasks]=useState([]),[staff,setStaff]=useState([]);
+  const [aiApprovals,setAiApprovals]=useState([]),[aiBusy,setAiBusy]=useState(false),[aiStatus,setAiStatus]=useState("");
   const [taskForm,setTaskForm]=useState({title:"",description:"",assigned_to:"",department:"",due_date:""});
   const [form,setForm]=useState({}), [file,setFile]=useState(null), [busy,setBusy]=useState(false);
   const canManage = ["ceo","admin"].includes(profile?.role);
 
   useEffect(()=>{ if(!supabaseConfigured)return; supabase.auth.getSession().then(({data})=>setSession(data.session)); const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,s)=>setSession(s)); return ()=>subscription.unsubscribe(); },[]);
   useEffect(()=>{ if(!session){setProfile(null);setTasks([]);return;} supabase.from("profiles").select("full_name,role,department,position").eq("id",session.user.id).single().then(({data,error})=>{setProfile(data); if(error)setNotice("Your account is signed in, but its company role is not configured yet.");}); },[session]);
+  async function loadAiApprovals(){
+    if(!session||!canManage)return;
+    const {data,error}=await supabase.from("ceo_approvals").select("*").order("created_at",{ascending:false}).limit(100);
+    if(error){setAiStatus(error.message);return;}
+    setAiApprovals(data||[]);
+  }
+  async function runAiDepartments(){
+    setAiBusy(true);setAiStatus("AI departments are reviewing queued project work…");
+    const {data,error}=await supabase.functions.invoke("run-ai-departments",{body:{}});
+    setAiBusy(false);
+    if(error){setAiStatus(error.message||"Could not run AI departments.");return;}
+    setAiStatus(data?.message||("Processed "+(data?.processed||0)+" department jobs. Review the results below."));
+    await loadAiApprovals();
+  }
+  async function reviewAiApproval(item,status){
+    const {error}=await supabase.from("ceo_approvals").update({status,reviewed_by:session.user.id,reviewed_at:new Date().toISOString()}).eq("id",item.id);
+    setAiStatus(error?.message||(status==="approved"?"Recommendation approved.":"Recommendation rejected."));
+    if(!error)await loadAiApprovals();
+  }
   async function loadTasks(){
     if(!session)return;
     const {data,error}=await supabase.from("team_tasks").select("*").order("created_at",{ascending:false});
@@ -52,6 +72,7 @@ export default function App() {
     setTasks(rows.map(t=>({...t,assignee:people.find(p=>p.id===t.assigned_to)?.full_name||"Team member"})));
   }
   useEffect(()=>{if(session&&profile)loadTasks();},[session,profile?.role]);
+  useEffect(()=>{if(session&&canManage)loadAiApprovals();},[session,profile?.role]);
   const loadContent=async()=>{ if(!supabaseConfigured)return; const pairs=[["sponsors","sponsors"],["team","team_members"],["projects","projects"],["news","company_updates"]]; const next={}; await Promise.all(pairs.map(async([key,table])=>{const {data}=await supabase.from(table).select("*").eq("published",true).order("created_at",{ascending:false}).limit(30);next[key]=data||[];}));setRecords(v=>({...v,...next})); };
   useEffect(()=>{loadContent();},[]);
   const config=useMemo(()=>sections.find(s=>s.key===active)||sections[0],[active]);
@@ -99,6 +120,15 @@ export default function App() {
     {session&&<section className="workspace" id="workspace"><div className="workspace-head"><div><div className="section-label">PRIVATE COMPANY AREA</div><h2>Company <em>workspace.</em></h2><p>Signed in as {session.user.email} · Role: {profile?.role||"checking…"}</p></div><button className="outline-btn" onClick={signOut}><LogOut size={15}/> Sign out</button></div>
       {canManage?<>
 <div className="task-control">
+<section className="ai-department-panel">
+<h3>AI departments</h3>
+<p>Departments prepare project research and recommendations. Nothing is sent, submitted, published or committed without your approval.</p>
+<div className="ai-department-actions"><button type="button" className="primary-btn" onClick={runAiDepartments} disabled={aiBusy}>{aiBusy?"Working…":"Run queued AI work"}</button><button type="button" className="outline-btn" onClick={loadAiApprovals}>Refresh approvals</button></div>
+{aiStatus&&<p className="notice" role="status">{aiStatus}</p>}
+<h3>CEO approval inbox ({aiApprovals.filter(a=>a.status==="pending").length})</h3>
+{aiApprovals.filter(a=>a.status==="pending").map(item=><article className="task-card" key={item.id}><strong>{item.title}</strong><p>{item.department} · {item.item_type.replaceAll("_"," ")}</p><p>{item.summary}</p>{item.source_url&&<p><a href={item.source_url} target="_blank" rel="noreferrer">Check source</a></p>}{item.proposed_action&&<p>Suggested next step: {item.proposed_action}</p>}<button type="button" className="primary-btn" onClick={()=>reviewAiApproval(item,"approved")}>Approve recommendation</button><button type="button" className="outline-btn" onClick={()=>reviewAiApproval(item,"rejected")}>Reject</button></article>)}
+{aiApprovals.filter(a=>a.status==="pending").length===0&&<p className="empty-note">No AI recommendations waiting for your review.</p>}
+</section>
 <h3>CEO orders and approvals</h3>
 <p>Assign work to an employee. Their submission will wait here for your approval or requested changes.</p>
 <form className="task-order-form" onSubmit={createTask}>
