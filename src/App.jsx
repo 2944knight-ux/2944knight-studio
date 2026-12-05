@@ -1,6 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
-import { Canvas } from "@react-three/fiber";
-import { Float, OrbitControls, Stars } from "@react-three/drei";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, Film, Globe2, Layers3, LockKeyhole, Menu, X, LogOut, Plus, UploadCloud, Users, Handshake, Newspaper, FolderKanban, LayoutDashboard } from "lucide-react";
 import { supabase, supabaseConfigured } from "./lib/supabase";
 
@@ -11,23 +9,13 @@ const sections = [
   { key: "news", label: "News", table: "company_updates", icon: Newspaper, fields: [{name:"title",label:"Headline",required:true},{name:"summary",label:"Short summary"},{name:"body",label:"Full story",type:"textarea"}], media:"image_url" }
 ];
 
-function FilmScene() {
-  return <Canvas camera={{ position:[0,0,7], fov:48 }} dpr={[1,1.5]}>
-    <ambientLight intensity={0.55}/><pointLight position={[4,4,5]} intensity={30} color="#d9a86c"/><pointLight position={[-4,-2,2]} intensity={12} color="#8b5c36"/>
-    <Stars radius={45} depth={30} count={850} factor={2.2} saturation={0} fade speed={0.35}/>
-    <Float speed={1.1} rotationIntensity={0.18} floatIntensity={0.35}>
-      <mesh rotation={[0.35,0.35,0.2]}><torusGeometry args={[2.15,0.018,12,120]}/><meshStandardMaterial color="#d6a66b" metalness={0.85} roughness={0.25}/></mesh>
-      <mesh rotation={[0.35,0.35,0.2]}><torusGeometry args={[1.55,0.025,12,100]}/><meshStandardMaterial color="#8e6846" metalness={0.75} roughness={0.3}/></mesh>
-      <mesh position={[0,0,0.05]} rotation={[0.2,0.3,0]}><cylinderGeometry args={[0.8,0.8,0.08,64]}/><meshStandardMaterial color="#26201a" metalness={0.7} roughness={0.28}/></mesh>
-      {Array.from({length:8},(_,i)=><mesh key={i} position={[Math.cos(i*Math.PI/4)*0.48,Math.sin(i*Math.PI/4)*0.48,0.11]}><cylinderGeometry args={[0.11,0.11,0.025,24]}/><meshStandardMaterial color="#d2a16a" metalness={0.7}/></mesh>)}
-    </Float><OrbitControls enableZoom={false} enablePan={false} autoRotate autoRotateSpeed={0.35}/>
-  </Canvas>;
-}
-
+const FilmScene = lazy(() => import("./FilmScene.jsx"));
 function Brand(){return <a className="brand" href="#home"><img className="brand-logo" src="./knight%20logo.png" alt="2944KNIGHT LTD logo"/><span>2944KNIGHT<small>LIMITED</small></span></a>}
 
 export default function App() {
   const [menuOpen,setMenuOpen]=useState(false), [loginOpen,setLoginOpen]=useState(false);
+  const [sceneReady,setSceneReady]=useState(false);
+  useEffect(()=>{const timer=window.setTimeout(()=>setSceneReady(true),1800);return ()=>window.clearTimeout(timer);},[]);
   const [email,setEmail]=useState(""), [password,setPassword]=useState(""), [notice,setNotice]=useState("");
   const [authMode,setAuthMode]=useState("signin");
   const [signup,setSignup]=useState({full_name:"",phone:"",country:"Rwanda",department:"",position:""});
@@ -76,7 +64,7 @@ export default function App() {
   const loadContent=async()=>{ if(!supabaseConfigured)return; const pairs=[["sponsors","sponsors"],["team","team_members"],["projects","projects"],["news","company_updates"]]; const next={}; await Promise.all(pairs.map(async([key,table])=>{const {data}=await supabase.from(table).select("*").eq("published",true).order("created_at",{ascending:false}).limit(30);next[key]=data||[];}));setRecords(v=>({...v,...next})); };
   useEffect(()=>{loadContent();},[]);
   const config=useMemo(()=>sections.find(s=>s.key===active)||sections[0],[active]);
-  async function signIn(e){e.preventDefault();if(!supabaseConfigured){setNotice("Supabase setup is not finished. Add the project URL and publishable key to the hosting environment.");return;}setBusy(true);const {error}=await supabase.auth.signInWithPassword({email,password});setBusy(false);setNotice(error?.message||"Signed in. Loading your permissions…");}
+  async function signIn(e){e.preventDefault();if(!supabaseConfigured){setNotice("Supabase setup is not finished. Add the project URL and publishable key to the hosting environment.");return;}setBusy(true);setNotice("");const {data,error}=await supabase.auth.signInWithPassword({email,password});if(!error&&data.session){setSession(data.session);setLoginOpen(false);setPassword("");}setBusy(false);if(error)setNotice(error.message);}
   async function signUp(e){
     e.preventDefault();
     if(!supabaseConfigured){setNotice("Supabase setup is not finished. Add the project URL and publishable key to the hosting environment.");return;}
@@ -110,7 +98,7 @@ export default function App() {
 
   return <main>
     <header className="topbar"><Brand/><button className="menu-toggle" onClick={()=>setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen?<X/>:<Menu/>}</button><nav className={menuOpen?"nav open":"nav"}><a href="#about" onClick={()=>setMenuOpen(false)}>About</a><a href="#work" onClick={()=>setMenuOpen(false)}>Our work</a><a href="#partners" onClick={()=>setMenuOpen(false)}>Partners</a><a href="#team" onClick={()=>setMenuOpen(false)}>Team</a>{session?<button className="nav-login" onClick={()=>document.getElementById("workspace")?.scrollIntoView({behavior:"smooth"})}><LayoutDashboard size={15}/> Workspace</button>:<button className="nav-login" onClick={()=>setLoginOpen(true)}><LockKeyhole size={15}/> Team login</button>}</nav></header>
-    <section className="hero" id="home"><div className="hero-scene"><FilmScene/></div><div className="hero-content"><div className="eyebrow"><span/> RWANDA · WORKING WORLDWIDE</div><h1>Ideas into stories.<br/><em>Stories into impact.</em></h1><p className="hero-copy">2944KNIGHT LTD is a creative company building stories, productions and opportunities with a global outlook.</p><div className="hero-actions"><a className="primary-btn" href="#work">Explore our work <ArrowUpRight size={17}/></a><a className="text-btn" href="#about">Discover the company</a></div></div><div className="hero-foot"><span>INDEPENDENT THINKING</span><span>CREATIVE EXECUTION</span><span>GLOBAL AMBITION</span></div></section>
+    <section className="hero" id="home"><div className="hero-scene">{sceneReady&&<Suspense fallback={<div className="scene-loading"/>}><FilmScene/></Suspense>}</div><div className="hero-content"><div className="eyebrow"><span/> RWANDA · WORKING WORLDWIDE</div><h1>Ideas into stories.<br/><em>Stories into impact.</em></h1><p className="hero-copy">2944KNIGHT LTD is a creative company building stories, productions and opportunities with a global outlook.</p><div className="hero-actions"><a className="primary-btn" href="#work">Explore our work <ArrowUpRight size={17}/></a><a className="text-btn" href="#about">Discover the company</a></div></div><div className="hero-foot"><span>INDEPENDENT THINKING</span><span>CREATIVE EXECUTION</span><span>GLOBAL AMBITION</span></div></section>
     <section className="section intro" id="about"><div className="section-label">01 / WHO WE ARE</div><div><h2>Built to create.<br/><em>Ready to collaborate.</em></h2><p>We bring people, ideas and resources together to develop meaningful creative work and business opportunities. Discover our work, meet our team and connect with us.</p></div></section>
     <section className="section work-section" id="work"><div className="section-label">02 / OUR WORK</div><div className="section-content"><h2>Stories made<br/><em>to move people.</em></h2>{renderCards("projects","poster_url","title","summary")}</div></section>
     <section className="section partner-section" id="partners"><div className="section-label">03 / OUR PARTNERS</div><div><h2>Stronger <em>together.</em></h2>{renderCards("sponsors","logo_url","name","description")}</div></section>
