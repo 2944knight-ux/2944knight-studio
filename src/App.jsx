@@ -22,7 +22,10 @@ export default function App() {
   const [session,setSession]=useState(null), [profile,setProfile]=useState(null), [active,setActive]=useState("sponsors");
   const [records,setRecords]=useState({sponsors:[],team:[],projects:[],news:[]});
   const [tasks,setTasks]=useState([]),[staff,setStaff]=useState([]);
-  const [aiApprovals,setAiApprovals]=useState([]),[aiBusy,setAiBusy]=useState(false),[aiStatus,setAiStatus]=useState("");\n  const [dailyReports,setDailyReports]=useState([]),[dailyBusy,setDailyBusy]=useState(false);\n  const [accessRequests,setAccessRequests]=useState([]),[myAccessRequest,setMyAccessRequest]=useState(null),[sharedProjects,setSharedProjects]=useState([]);\n  const [accessForm,setAccessForm]=useState({requested_access:"community",organization:"",message:""}),[shareWithCommunity,setShareWithCommunity]=useState(false);
+  const [aiApprovals,setAiApprovals]=useState([]),[aiBusy,setAiBusy]=useState(false),[aiStatus,setAiStatus]=useState("");
+  const [dailyReports,setDailyReports]=useState([]),[dailyBusy,setDailyBusy]=useState(false);
+  const [accessRequests,setAccessRequests]=useState([]),[myAccessRequest,setMyAccessRequest]=useState(null),[sharedProjects,setSharedProjects]=useState([]);
+  const [accessForm,setAccessForm]=useState({requested_access:"community",organization:"",message:""}),[shareWithCommunity,setShareWithCommunity]=useState(false);
   const [taskForm,setTaskForm]=useState({title:"",description:"",assigned_to:"",department:"",due_date:""});
   const [form,setForm]=useState({}), [file,setFile]=useState(null), [busy,setBusy]=useState(false);
   const canManage = ["ceo","admin"].includes(profile?.role);
@@ -80,7 +83,8 @@ export default function App() {
     setBusy(false);
     if(error){setNotice(error.message);return;}
     setPassword("");
-    if(data.session){await supabase.from("community_access_requests").upsert({user_id:data.user.id,requested_access:signup.requested_access,organization:signup.organization||null,status:"pending"},{onConflict:"user_id"});}\n    setNotice(data.session?"Account created. Your "+signup.requested_access+" access request is waiting for CEO approval.":"Account created. Confirm your email, then sign in. Your access request will be ready for CEO review.");
+    if(data.session){await supabase.from("community_access_requests").upsert({user_id:data.user.id,requested_access:signup.requested_access,organization:signup.organization||null,status:"pending"},{onConflict:"user_id"});}
+    setNotice(data.session?"Account created. Your "+signup.requested_access+" access request is waiting for CEO approval.":"Account created. Confirm your email, then sign in. Your access request will be ready for CEO review.");
     setAuthMode("signin");
   }
   async function signOut(){await supabase.auth.signOut();setProfile(null);setSession(null);setNotice("");}
@@ -93,7 +97,8 @@ export default function App() {
     try{
       let mediaUrl=null;
       if(file){const ext=file.name.split(".").pop().toLowerCase();const path=`${active}/${crypto.randomUUID()}.${ext}`;const {error:uploadError}=await supabase.storage.from("company-public").upload(path,file,{upsert:false,contentType:file.type});if(uploadError)throw uploadError;const {data}=supabase.storage.from("company-public").getPublicUrl(path);mediaUrl=data.publicUrl;}
-      const payload={...form,published:true,created_by:session.user.id};\n      if(active==="projects")payload.shared_with_community=shareWithCommunity;
+      const payload={...form,published:true,created_by:session.user.id};
+      if(active==="projects")payload.shared_with_community=shareWithCommunity;
       if(mediaUrl)payload[config.media]=mediaUrl;
       const {error}=await supabase.from(config.table).insert(payload);if(error)throw error;
       setForm({});setFile(null);setNotice(active==="projects"?"Project saved. All eight AI departments have been queued automatically.":"Published successfully.");await loadContent();
