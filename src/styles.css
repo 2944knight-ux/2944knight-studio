@@ -37,3 +37,8 @@
 .call-float{background:#252329;border-color:var(--accent);color:#f1d7ad}
 .floating-contact-btn svg{flex:0 0 auto}
 @media(max-width:600px){.floating-contact{right:12px;bottom:14px;gap:8px}.floating-contact-btn{min-width:0;padding:12px 15px;font-size:12px}.floating-contact-btn span{display:inline}}
+
+.contact-details a,.social-links a{display:inline-flex;align-items:center;gap:9px}
+.contact-details a svg,.social-links a svg{flex:0 0 auto}
+.floating-contact-btn{min-width:174px}
+@media(max-width:600px){.floating-contact-btn{min-width:0}}
