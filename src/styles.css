@@ -50,3 +50,12 @@
 .social-nav a:hover{color:var(--accent)}
 .social-nav svg{flex:0 0 auto}
 @media(max-width:760px){.social-nav{display:flex;flex-direction:column;align-items:flex-start;border-left:0;border-top:1px solid var(--line);padding:16px 0 0;gap:14px}.social-nav a{font-size:13px}}
+
+
+/* Daily AI reports and member sharing controls */
+.share-toggle{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid #d5a76c55;background:#ffffff08;color:#e4d6bd;font-size:13px;line-height:1.6;margin:16px 0}
+.share-toggle input{width:18px;height:18px;accent-color:#d5a76c;flex:0 0 auto;margin-top:2px}
+.ai-department-panel .task-card{max-width:100%}
+.ai-department-panel .task-card p{line-height:1.7}
+.ai-department-panel .task-card a{color:var(--accent);text-decoration:underline;overflow-wrap:anywhere}
+@media(max-width:600px){.share-toggle{font-size:12px}.ai-department-panel .task-card{padding:14px}}
