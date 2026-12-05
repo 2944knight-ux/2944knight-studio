@@ -25,6 +25,7 @@ create table if not exists public.projects (
   category text not null default 'film',
   status text not null default 'development',
   summary text,
+  published boolean not null default false,
   created_by uuid references auth.users(id),
   created_at timestamptz not null default now()
 );
@@ -59,14 +60,11 @@ alter table public.team_tasks enable row level security;
 -- Users can read and update only their own profile.
 create policy "Users read own profile" on public.profiles
 for select to authenticated using (auth.uid() = id);
-create policy "Users update own profile" on public.profiles
-for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
-
 -- Published updates and projects are public; private drafts require sign-in.
 create policy "Read published updates" on public.company_updates
 for select using (published = true or auth.uid() = created_by);
 create policy "Read published projects" on public.projects
-for select using (true);
+for select using (published = true or auth.uid() = created_by);
 
 -- Private operational tables are restricted to authenticated users.
 create policy "Authenticated read opportunities" on public.opportunities
