@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, Film, Globe2, Layers3, LockKeyhole, Menu, X, LogOut, Plus, UploadCloud, Users, Handshake, Newspaper, FolderKanban, LayoutDashboard, MessageCircle, Phone } from "lucide-react";
+import { ArrowUpRight, Film, Globe2, Layers3, LockKeyhole, Menu, X, LogOut, Plus, UploadCloud, Users, Handshake, Newspaper, FolderKanban, LayoutDashboard, MessageCircle, Phone, Instagram, Youtube, Music2 } from "lucide-react";
 import { supabase, supabaseConfigured } from "./lib/supabase";
 
 const sections = [
@@ -104,7 +104,7 @@ export default function App() {
     <section className="section partner-section" id="partners"><div className="section-label">03 / OUR PARTNERS</div><div><h2>Stronger <em>together.</em></h2>{renderCards("sponsors","logo_url","name","description")}</div></section>
     <section className="section team-section" id="team"><div className="section-label">04 / THE PEOPLE</div><div><h2>Creative minds.<br/><em>Shared ambition.</em></h2>{renderCards("team","photo_url","full_name","position")}</div></section>
     <section className="section news-section" id="news"><div className="section-label">05 / LATEST</div><div><h2>Inside <em>2944KNIGHT.</em></h2>{renderCards("news","image_url","title","summary")}</div></section>
-    <section className="opportunity" id="opportunities"><div className="contact-main"><div className="section-label">06 / CONNECT WITH US</div><h2>Good work starts<br/>with a <em>conversation.</em></h2><p>Contact 2944KNIGHT LTD for projects, partnerships and business enquiries.</p><div className="contact-details"><a href="https://wa.me/250781328017" target="_blank" rel="noreferrer">WhatsApp: +250 781 328 017</a><a href="https://wa.me/250792352401" target="_blank" rel="noreferrer">WhatsApp: +250 792 352 401</a><a href="tel:+250792352401">Call: +250 792 352 401</a><a href="mailto:2944knight@gmail.com">Email: 2944knight@gmail.com</a></div><div className="social-links"><strong>FOLLOW 2944KNIGHT</strong><a href="https://www.tiktok.com/@2944kinght" target="_blank" rel="noreferrer">TikTok</a><a href="https://www.instagram.com/2944kinght/" target="_blank" rel="noreferrer">Instagram</a><a href="https://www.youtube.com/@2944kinght" target="_blank" rel="noreferrer">YouTube</a></div></div></section>
+    <section className="opportunity" id="opportunities"><div className="contact-main"><div className="section-label">06 / CONNECT WITH US</div><h2>Good work starts<br/>with a <em>conversation.</em></h2><p>Contact 2944KNIGHT LTD for projects, partnerships and business enquiries.</p><div className="contact-details"><a href="https://wa.me/250781328017" target="_blank" rel="noreferrer"><MessageCircle size={18}/> WhatsApp: +250 781 328 017</a><a href="https://wa.me/250792352401" target="_blank" rel="noreferrer"><MessageCircle size={18}/> WhatsApp: +250 792 352 401</a><a href="tel:+250792352401"><Phone size={18}/> +250 792 352 401</a><a href="mailto:2944knight@gmail.com">✉ Email: 2944knight@gmail.com</a></div><div className="social-links"><strong>FOLLOW 2944KNIGHT</strong><a href="https://www.tiktok.com/@2944kinght" target="_blank" rel="noreferrer"><Music2 size={18}/> 2944KNIGHT</a><a href="https://www.instagram.com/2944kinght/" target="_blank" rel="noreferrer"><Instagram size={18}/> 2944KNIGHT</a><a href="https://www.youtube.com/@2944kinght" target="_blank" rel="noreferrer"><Youtube size={18}/> 2944KNIGHT</a></div></div></section>
     {session&&<section className="workspace" id="workspace"><div className="workspace-head"><div><div className="section-label">PRIVATE COMPANY AREA</div><h2>Company <em>workspace.</em></h2><p>Signed in as {session.user.email} · Role: {profile?.role||"checking…"}</p></div><button className="outline-btn" onClick={signOut}><LogOut size={15}/> Sign out</button></div>
       {canManage?<>
 <div className="task-control">
@@ -138,10 +138,10 @@ export default function App() {
       <div className="access-note"><LockKeyhole/><div><strong>Private access</strong><p>Your account is signed in. Content management is available to the CEO and authorized administrators. Ask the CEO to assign your company role.</p></div></div>}</section>}
     <div className="floating-contact" aria-label="Contact 2944KNIGHT LTD">
       <a className="floating-contact-btn whatsapp-float" href="https://wa.me/250781328017" target="_blank" rel="noreferrer" aria-label="Chat with us on WhatsApp">
-        <MessageCircle size={19}/><span>WhatsApp</span>
+        <MessageCircle size={19}/><span>+250 781 328 017</span>
       </a>
       <a className="floating-contact-btn call-float" href="tel:+250792352401" aria-label="Call 2944KNIGHT LTD">
-        <Phone size={19}/><span>Call us</span>
+        <Phone size={19}/><span>+250 792 352 401</span>
       </a>
     </div>
     <footer><Brand/><span>© {new Date().getFullYear()} 2944KNIGHT LTD. All rights reserved.</span><a href="#home">Back to top ↑</a></footer>
