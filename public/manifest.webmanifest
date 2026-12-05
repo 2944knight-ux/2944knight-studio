@@ -8,9 +8,9 @@
   "theme_color": "#101014",
   "icons": [
     {
-      "src": "./2944knight-logo.webp",
-      "sizes": "384x384",
-      "type": "image/webp",
+      "src": "./knight%20logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
