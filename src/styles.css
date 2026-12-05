@@ -42,3 +42,11 @@
 .contact-details a svg,.social-links a svg{flex:0 0 auto}
 .floating-contact-btn{min-width:174px}
 @media(max-width:600px){.floating-contact-btn{min-width:0}}
+
+
+/* Social media shortcuts visible in the website header */
+.social-nav{display:flex;align-items:center;gap:13px;padding-left:15px;border-left:1px solid var(--line)}
+.social-nav a{display:inline-flex;align-items:center;gap:6px;color:#e4d6bd;font-size:11px;white-space:nowrap}
+.social-nav a:hover{color:var(--accent)}
+.social-nav svg{flex:0 0 auto}
+@media(max-width:760px){.social-nav{display:flex;flex-direction:column;align-items:flex-start;border-left:0;border-top:1px solid var(--line);padding:16px 0 0;gap:14px}.social-nav a{font-size:13px}}
