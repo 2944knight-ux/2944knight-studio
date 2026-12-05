@@ -18,3 +18,7 @@
 .task-card p{color:#c7beb3;margin:0}
 .task-card button,.task-order-form button,.employee-work button{margin:5px 7px 5px 0}
 @media(max-width:650px){.task-control,.employee-work{padding:14px}.task-card button{width:100%;justify-content:center}}
+
+
+/* Official 2944KNIGHT brand mark */
+.brand-logo{width:48px;height:48px;object-fit:contain;display:block;flex:0 0 auto}.brand{gap:12px}.brand-logo+span{line-height:1.2}
