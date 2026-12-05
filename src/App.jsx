@@ -1,79 +1,74 @@
-import { useState } from "react";
-import { ArrowUpRight, Film, Globe2, Layers3, LockKeyhole, Menu, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Canvas } from "@react-three/fiber";
+import { Float, OrbitControls, Stars } from "@react-three/drei";
+import { ArrowUpRight, Film, Globe2, Layers3, LockKeyhole, Menu, X, LogOut, Plus, UploadCloud, Users, Handshake, Newspaper, FolderKanban, LayoutDashboard } from "lucide-react";
 import { supabase, supabaseConfigured } from "./lib/supabase";
 
-const areas = [
-  ["Film & Production", "Develop stories, produce films and manage creative projects.", Film],
-  ["Business & Partnerships", "Build partnerships, explore opportunities and grow the company.", Globe2],
-  ["Studio & Services", "Discover our catalogue, capabilities and creative services.", Layers3]
+const sections = [
+  { key: "sponsors", label: "Sponsors", table: "sponsors", icon: Handshake, fields: [{name:"name",label:"Sponsor name",required:true},{name:"website_url",label:"Website URL",type:"url"},{name:"description",label:"Short description"}], media:"logo_url" },
+  { key: "team", label: "Team", table: "team_members", icon: Users, fields: [{name:"full_name",label:"Full name",required:true},{name:"position",label:"Position",required:true},{name:"department",label:"Department"},{name:"bio",label:"Short bio"}], media:"photo_url" },
+  { key: "projects", label: "Films & projects", table: "projects", icon: Film, fields: [{name:"title",label:"Title",required:true},{name:"category",label:"Category (film, service, project)"},{name:"status",label:"Status"},{name:"summary",label:"Description"}], media:"poster_url" },
+  { key: "news", label: "News", table: "company_updates", icon: Newspaper, fields: [{name:"title",label:"Headline",required:true},{name:"summary",label:"Short summary"},{name:"body",label:"Full story",type:"textarea"}], media:"image_url" }
 ];
 
+function 3DPlaceholder() { return null; }
+function FilmScene() {
+  return <Canvas camera={{ position:[0,0,7], fov:48 }} dpr={[1,1.5]}>
+    <ambientLight intensity={0.55}/><pointLight position={[4,4,5]} intensity={30} color="#d9a86c"/><pointLight position={[-4,-2,2]} intensity={12} color="#8b5c36"/>
+    <Stars radius={45} depth={30} count={850} factor={2.2} saturation={0} fade speed={0.35}/>
+    <Float speed={1.1} rotationIntensity={0.18} floatIntensity={0.35}>
+      <mesh rotation={[0.35,0.35,0.2]}><torusGeometry args={[2.15,0.018,12,120]}/><meshStandardMaterial color="#d6a66b" metalness={0.85} roughness={0.25}/></mesh>
+      <mesh rotation={[0.35,0.35,0.2]}><torusGeometry args={[1.55,0.025,12,100]}/><meshStandardMaterial color="#8e6846" metalness={0.75} roughness={0.3}/></mesh>
+      <mesh position={[0,0,0.05]} rotation={[0.2,0.3,0]}><cylinderGeometry args={[0.8,0.8,0.08,64]}/><meshStandardMaterial color="#26201a" metalness={0.7} roughness={0.28}/></mesh>
+      {Array.from({length:8},(_,i)=><mesh key={i} position={[Math.cos(i*Math.PI/4)*0.48,Math.sin(i*Math.PI/4)*0.48,0.11]}><cylinderGeometry args={[0.11,0.11,0.025,24]}/><meshStandardMaterial color="#d2a16a" metalness={0.7}/></mesh>)}
+    </Float><OrbitControls enableZoom={false} enablePan={false} autoRotate autoRotateSpeed={0.35}/>
+  </Canvas>;
+}
+
+function Brand(){return <a className="brand" href="#home"><span className="brand-mark">29</span><span>2944KNIGHT<small>LIMITED</small></span></a>}
+
 export default function App() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [loginOpen, setLoginOpen] = useState(false);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [notice, setNotice] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [menuOpen,setMenuOpen]=useState(false), [loginOpen,setLoginOpen]=useState(false);
+  const [email,setEmail]=useState(""), [password,setPassword]=useState(""), [notice,setNotice]=useState("");
+  const [session,setSession]=useState(null), [profile,setProfile]=useState(null), [active,setActive]=useState("sponsors");
+  const [records,setRecords]=useState({sponsors:[],team:[],projects:[],news:[]});
+  const [form,setForm]=useState({}), [file,setFile]=useState(null), [busy,setBusy]=useState(false);
+  const canManage = ["ceo","admin"].includes(profile?.role);
 
-  async function signIn(event) {
-    event.preventDefault();
-    if (!supabaseConfigured) {
-      setNotice("Supabase setup is not finished. Add your project URL and publishable key to the deployment environment.");
-      return;
-    }
-    setBusy(true);
-    setNotice("");
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setBusy(false);
-    setNotice(error ? error.message : "Signed in. Your secure workspace will load in the next build step.");
+  useEffect(()=>{ if(!supabaseConfigured)return; supabase.auth.getSession().then(({data})=>setSession(data.session)); const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,s)=>setSession(s)); return ()=>subscription.unsubscribe(); },[]);
+  useEffect(()=>{ if(!session){setProfile(null);return;} supabase.from("profiles").select("full_name,role").eq("id",session.user.id).single().then(({data,error})=>{setProfile(data); if(error)setNotice("Your account is signed in, but its company role is not configured yet.");}); },[session]);
+  const loadContent=async()=>{ if(!supabaseConfigured)return; const pairs=[["sponsors","sponsors"],["team","team_members"],["projects","projects"],["news","company_updates"]]; const next={}; await Promise.all(pairs.map(async([key,table])=>{const {data}=await supabase.from(table).select("*").eq("published",true).order("created_at",{ascending:false}).limit(30);next[key]=data||[];}));setRecords(v=>({...v,...next})); };
+  useEffect(()=>{loadContent();},[]);
+  const config=useMemo(()=>sections.find(s=>s.key===active)||sections[0],[active]);
+  async function signIn(e){e.preventDefault();if(!supabaseConfigured){setNotice("Supabase setup is not finished. Add the project URL and publishable key to the hosting environment.");return;}setBusy(true);const {error}=await supabase.auth.signInWithPassword({email,password});setBusy(false);setNotice(error?.message||"Signed in. Loading your permissions…");}
+  async function signOut(){await supabase.auth.signOut();setProfile(null);setSession(null);setNotice("");}
+  async function saveContent(e){
+    e.preventDefault();if(!canManage){setNotice("Only the CEO and authorized administrators can publish company content.");return;}
+    setBusy(true);setNotice("");
+    try{
+      let mediaUrl=null;
+      if(file){const ext=file.name.split(".").pop().toLowerCase();const path=`${active}/${crypto.randomUUID()}.${ext}`;const {error:uploadError}=await supabase.storage.from("company-public").upload(path,file,{upsert:false,contentType:file.type});if(uploadError)throw uploadError;const {data}=supabase.storage.from("company-public").getPublicUrl(path);mediaUrl=data.publicUrl;}
+      const payload={...form,published:true,created_by:session.user.id};
+      if(mediaUrl)payload[config.media]=mediaUrl;
+      const {error}=await supabase.from(config.table).insert(payload);if(error)throw error;
+      setForm({});setFile(null);setNotice("Published successfully.");await loadContent();
+    }catch(err){setNotice(err.message||"Could not save this item.");}
+    finally{setBusy(false);}
   }
+  const renderCards=(key, imageKey, titleKey, subKey)=>records[key].length?<div className="content-grid">{records[key].map(item=><article className="content-card" key={item.id}>{item[imageKey]&&<img src={item[imageKey]} alt="" loading="lazy"/>}<div className="content-card-body"><h3>{item[titleKey]}</h3>{item[subKey]&&<p>{item[subKey]}</p>}</div></article>)}</div>:<p className="empty-note">New company updates will appear here.</p>;
 
-  return (
-    <main>
-      <header className="topbar">
-        <a className="brand" href="#home"><span className="brand-mark">29</span><span>2944KNIGHT<small>LIMITED</small></span></a>
-        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X /> : <Menu />}</button>
-        <nav className={menuOpen ? "nav open" : "nav"}>
-          <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
-          <a href="#work" onClick={() => setMenuOpen(false)}>Our work</a>
-          <a href="#opportunities" onClick={() => setMenuOpen(false)}>Opportunities</a>
-          <button className="nav-login" onClick={() => setLoginOpen(true)}><LockKeyhole size={15}/> Team login</button>
-        </nav>
-      </header>
-
-      <section className="hero" id="home">
-        <div className="hero-glow" />
-        <div className="eyebrow"><span /> RWANDA · WORKING WORLDWIDE</div>
-        <h1>Ideas into stories.<br/><em>Stories into impact.</em></h1>
-        <p className="hero-copy">2944KNIGHT LTD is a creative company building stories, productions and opportunities with a global outlook.</p>
-        <div className="hero-actions">
-          <a className="primary-btn" href="#work">Explore our work <ArrowUpRight size={17}/></a>
-          <a className="text-btn" href="#about">Discover the company</a>
-        </div>
-        <div className="hero-foot"><span>INDEPENDENT THINKING</span><span>CREATIVE EXECUTION</span><span>GLOBAL AMBITION</span></div>
-      </section>
-
-      <section className="section intro" id="about">
-        <div className="section-label">01 / WHO WE ARE</div>
-        <div><h2>Built to create.<br/><em>Ready to collaborate.</em></h2><p>We bring people, ideas and resources together to develop meaningful creative work and business opportunities. Our platform will make it easier to discover our work and connect with our team.</p></div>
-      </section>
-
-      <section className="section work-section" id="work">
-        <div className="section-label">02 / WHAT WE DO</div>
-        <div className="section-content"><h2>One company.<br/><em>Many possibilities.</em></h2>
-          <div className="area-grid">{areas.map(([title, description, Icon]) => <article className="area-card" key={title}><Icon size={23}/><h3>{title}</h3><p>{description}</p><span className="card-line"/></article>)}</div>
-        </div>
-      </section>
-
-      <section className="opportunity" id="opportunities">
-        <div><div className="section-label">03 / CONNECT WITH US</div><h2>Good work starts<br/>with a <em>conversation.</em></h2><p>Explore future projects, partnerships and ways to work with 2944KNIGHT LTD.</p></div>
-        <a className="primary-btn" href="#about">Contact the company <ArrowUpRight size={17}/></a>
-      </section>
-
-      <footer><a className="brand" href="#home"><span className="brand-mark">29</span><span>2944KNIGHT<small>LIMITED</small></span></a><span>© {new Date().getFullYear()} 2944KNIGHT LTD. All rights reserved.</span><a href="#home">Back to top ↑</a></footer>
-
-      {loginOpen && <div className="modal-backdrop" role="presentation" onClick={() => setLoginOpen(false)}><section className="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title" onClick={e => e.stopPropagation()}><button className="close-modal" onClick={() => setLoginOpen(false)} aria-label="Close"><X/></button><div className="section-label">PRIVATE ACCESS</div><h2 id="login-title">Team <em>sign in.</em></h2><p>For the CEO and authorized team members only.</p><form onSubmit={signIn}><label>Email address<input type="email" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="username"/></label><label>Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="current-password"/></label><button className="primary-btn full" disabled={busy}>{busy ? "Please wait…" : "Sign in securely"} <ArrowUpRight size={17}/></button></form>{notice && <p className="notice" role="status">{notice}</p>}</section></div>}
-    </main>
-  );
+  return <main>
+    <header className="topbar"><Brand/><button className="menu-toggle" onClick={()=>setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen?<X/>:<Menu/>}</button><nav className={menuOpen?"nav open":"nav"}><a href="#about" onClick={()=>setMenuOpen(false)}>About</a><a href="#work" onClick={()=>setMenuOpen(false)}>Our work</a><a href="#partners" onClick={()=>setMenuOpen(false)}>Partners</a><a href="#team" onClick={()=>setMenuOpen(false)}>Team</a>{session?<button className="nav-login" onClick={()=>document.getElementById("workspace")?.scrollIntoView({behavior:"smooth"})}><LayoutDashboard size={15}/> Workspace</button>:<button className="nav-login" onClick={()=>setLoginOpen(true)}><LockKeyhole size={15}/> Team login</button>}</nav></header>
+    <section className="hero" id="home"><div className="hero-scene"><FilmScene/></div><div className="hero-content"><div className="eyebrow"><span/> RWANDA · WORKING WORLDWIDE</div><h1>Ideas into stories.<br/><em>Stories into impact.</em></h1><p className="hero-copy">2944KNIGHT LTD is a creative company building stories, productions and opportunities with a global outlook.</p><div className="hero-actions"><a className="primary-btn" href="#work">Explore our work <ArrowUpRight size={17}/></a><a className="text-btn" href="#about">Discover the company</a></div></div><div className="hero-foot"><span>INDEPENDENT THINKING</span><span>CREATIVE EXECUTION</span><span>GLOBAL AMBITION</span></div></section>
+    <section className="section intro" id="about"><div className="section-label">01 / WHO WE ARE</div><div><h2>Built to create.<br/><em>Ready to collaborate.</em></h2><p>We bring people, ideas and resources together to develop meaningful creative work and business opportunities. Discover our work, meet our team and connect with us.</p></div></section>
+    <section className="section work-section" id="work"><div className="section-label">02 / OUR WORK</div><div className="section-content"><h2>Stories made<br/><em>to move people.</em></h2>{renderCards("projects","poster_url","title","summary")}</div></section>
+    <section className="section partner-section" id="partners"><div className="section-label">03 / OUR PARTNERS</div><div><h2>Stronger <em>together.</em></h2>{renderCards("sponsors","logo_url","name","description")}</div></section>
+    <section className="section team-section" id="team"><div className="section-label">04 / THE PEOPLE</div><div><h2>Creative minds.<br/><em>Shared ambition.</em></h2>{renderCards("team","photo_url","full_name","position")}</div></section>
+    <section className="section news-section" id="news"><div className="section-label">05 / LATEST</div><div><h2>Inside <em>2944KNIGHT.</em></h2>{renderCards("news","image_url","title","summary")}</div></section>
+    <section className="opportunity" id="opportunities"><div><div className="section-label">06 / CONNECT WITH US</div><h2>Good work starts<br/>with a <em>conversation.</em></h2><p>Explore future projects, partnerships and ways to work with 2944KNIGHT LTD.</p></div><a className="primary-btn" href="mailto:info@2944knight.com">Contact the company <ArrowUpRight size={17}/></a></section>
+    {session&&<section className="workspace" id="workspace"><div className="workspace-head"><div><div className="section-label">PRIVATE COMPANY AREA</div><h2>Company <em>workspace.</em></h2><p>Signed in as {session.user.email} · Role: {profile?.role||"checking…"}</p></div><button className="outline-btn" onClick={signOut}><LogOut size={15}/> Sign out</button></div>
+      {canManage?<><div className="workspace-tabs">{sections.map(s=><button key={s.key} className={active===s.key?"active":""} onClick={()=>{setActive(s.key);setForm({});setFile(null);}}><s.icon size={16}/>{s.label}</button>)}</div><form className="content-form" onSubmit={saveContent}><h3><Plus size={18}/> Add {config.label.toLowerCase()}</h3><div className="form-grid">{config.fields.map(f=><label key={f.name}>{f.label}{f.type==="textarea"?<textarea value={form[f.name]||""} required={f.required} onChange={e=>setForm(v=>({...v,[f.name]:e.target.value}))}/>:<input type={f.type||"text"} value={form[f.name]||""} required={f.required} onChange={e=>setForm(v=>({...v,[f.name]:e.target.value}))}/>}</label>)}</div><label className="upload-control"><UploadCloud size={19}/> {file?file.name:`Upload ${active==="sponsors"?"logo":active==="team"?"profile photo":active==="projects"?"poster":"news image"}`}<input type="file" accept="image/*" onChange={e=>setFile(e.target.files?.[0]||null)}/></label><button className="primary-btn" disabled={busy}>{busy?"Saving…":"Publish"} <ArrowUpRight size={16}/></button>{notice&&<p className="notice" role="status">{notice}</p>}</form></>:<div className="access-note"><LockKeyhole/><div><strong>Private access</strong><p>Your account is signed in. Content management is available to the CEO and authorized administrators. Ask the CEO to assign your company role.</p></div></div>}</section>}
+    <footer><Brand/><span>© {new Date().getFullYear()} 2944KNIGHT LTD. All rights reserved.</span><a href="#home">Back to top ↑</a></footer>
+    {loginOpen&&<div className="modal-backdrop" role="presentation" onClick={()=>setLoginOpen(false)}><section className="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title" onClick={e=>e.stopPropagation()}><button className="close-modal" onClick={()=>setLoginOpen(false)} aria-label="Close"><X/></button><div className="section-label">PRIVATE ACCESS</div><h2 id="login-title">Team <em>sign in.</em></h2><p>For the CEO and authorized company administrators.</p><form onSubmit={signIn}><label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="username"/></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required autoComplete="current-password"/></label><button className="primary-btn full" disabled={busy}>{busy?"Please wait…":"Sign in securely"} <ArrowUpRight size={17}/></button></form>{notice&&<p className="notice" role="status">{notice}</p>}</section></div>}
+  </main>;
 }
