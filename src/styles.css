@@ -4,3 +4,17 @@
 @media(max-width:760px){.topbar{height:70px;padding:0 6vw}.menu-toggle{display:block}.nav{display:none;position:absolute;top:70px;left:0;right:0;background:#151519;padding:25px 7vw;flex-direction:column;align-items:stretch;gap:22px}.nav.open{display:flex}.hero{padding:100px 7vw 25px;min-height:640px}.hero-scene{width:100%;height:430px;right:-27%;top:130px;opacity:.48}.hero-content{max-width:100%}.hero-foot{gap:15px;flex-wrap:wrap;margin-top:90px;font-size:8px}.section{padding:70px 7vw;grid-template-columns:1fr;gap:24px}.content-grid{grid-template-columns:1fr}.content-card img{height:210px}.opportunity{padding:70px 7vw;display:block}.opportunity .primary-btn{margin-top:20px}footer{padding:25px 7vw;gap:20px;flex-wrap:wrap}footer>span{order:3;width:100%}h1{letter-spacing:-2px}.workspace{padding:65px 7vw}.workspace-head{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.content-form{padding:18px}.workspace-tabs button{flex:1 1 42%}}
 
 .auth-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:22px 0 12px}.auth-switch button{padding:11px;background:#ffffff08;border:1px solid var(--line);color:#d6d1ca;cursor:pointer;font-size:12px}.auth-switch button.selected{border-color:var(--accent);color:var(--accent)}.login-modal{max-height:90vh;overflow-y:auto}.login-modal form{grid-template-columns:1fr 1fr}.login-modal form label:nth-child(1),.login-modal form label:nth-child(2),.login-modal form button{grid-column:1/-1}@media(max-width:560px){.login-modal{padding:28px 20px}.login-modal form{grid-template-columns:1fr}.login-modal form label,.login-modal form button{grid-column:1/-1}}
+
+
+/* CEO orders and employee work approval */
+.task-control,.employee-work{margin:26px 0;padding:22px;border:1px solid rgba(214,166,107,.24);border-radius:16px;background:rgba(255,255,255,.025)}
+.task-control h3,.employee-work h3{margin:16px 0 9px}
+.task-control>p,.employee-work>p{color:#aaa;max-width:720px}
+.task-order-form{display:grid;gap:13px;margin:18px 0 26px;padding:18px;background:rgba(0,0,0,.18);border-radius:12px}
+.task-order-form label,.task-card label,.employee-work label{display:grid;gap:7px;font-size:.86rem;color:#d4cabe}
+.task-order-form input,.task-order-form textarea,.task-order-form select,.task-card textarea,.employee-work textarea,.employee-work select{width:100%;padding:11px;border:1px solid rgba(214,166,107,.25);border-radius:8px;background:#171512;color:#f6f0e8;font:inherit}
+.task-order-form textarea,.task-card textarea,.employee-work textarea{min-height:82px;resize:vertical}
+.task-card{display:grid;gap:12px;margin:14px 0;padding:18px;border:1px solid rgba(214,166,107,.2);border-radius:12px;background:rgba(0,0,0,.16)}
+.task-card p{color:#c7beb3;margin:0}
+.task-card button,.task-order-form button,.employee-work button{margin:5px 7px 5px 0}
+@media(max-width:650px){.task-control,.employee-work{padding:14px}.task-card button{width:100%;justify-content:center}}
