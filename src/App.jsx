@@ -101,7 +101,7 @@ export default function App() {
       if(active==="projects")payload.shared_with_community=shareWithCommunity;
       if(mediaUrl)payload[config.media]=mediaUrl;
       const {error}=await supabase.from(config.table).insert(payload);if(error)throw error;
-      setForm({});setFile(null);setNotice(active==="projects"?"Project saved. All eight AI departments have been queued automatically.":"Published successfully.");await loadContent();
+      setForm({});setFile(null);if(active==="projects")setShareWithCommunity(false);setNotice(active==="projects"?"Project saved. All eight AI departments have been queued automatically.":"Published successfully.");await loadContent();
     }catch(err){setNotice(err.message||"Could not save this item.");}
     finally{setBusy(false);}
   }
