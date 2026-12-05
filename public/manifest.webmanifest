@@ -1,0 +1,10 @@
+{
+  "name": "2944KNIGHT LTD",
+  "short_name": "2944KNIGHT",
+  "description": "Company website and private team workspace.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101014",
+  "theme_color": "#101014",
+  "icons": []
+}
