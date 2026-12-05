@@ -88,8 +88,8 @@ Use 2-5 practical items at most. Do not send messages, submit applications, publ
         method: "POST",
         headers: { "Authorization": `Bearer ${openAiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: "gpt-4.1-mini",
-          tools: [{ type: "web_search_preview" }],
+          model: "gpt-6.2-astra",
+          tools: [{ type: "web_search" }],
           input: [{ role: "system", content: instructions }, { role: "user", content: `Project details:\nTitle: ${project.title}\nCategory: ${project.category}\nStatus: ${project.status}\nSummary: ${project.summary || "Not provided"}\nDepartment: ${job.department}\nWork type: ${job.job_type}` }]
         })
       });
