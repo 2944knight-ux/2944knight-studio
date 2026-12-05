@@ -68,7 +68,7 @@ export default function App() {
 
       <section className="opportunity" id="opportunities">
         <div><div className="section-label">03 / CONNECT WITH US</div><h2>Good work starts<br/>with a <em>conversation.</em></h2><p>Explore future projects, partnerships and ways to work with 2944KNIGHT LTD.</p></div>
-        <a className="primary-btn" href="mailto:info@2944knight.com">Contact the company <ArrowUpRight size={17}/></a>
+        <a className="primary-btn" href="#about">Contact the company <ArrowUpRight size={17}/></a>
       </section>
 
       <footer><a className="brand" href="#home"><span className="brand-mark">29</span><span>2944KNIGHT<small>LIMITED</small></span></a><span>© {new Date().getFullYear()} 2944KNIGHT LTD. All rights reserved.</span><a href="#home">Back to top ↑</a></footer>
