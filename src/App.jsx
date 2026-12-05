@@ -24,7 +24,7 @@ function FilmScene() {
   </Canvas>;
 }
 
-function Brand(){return <a className="brand" href="#home"><img className="brand-logo" src="./2944knight-logo.webp" alt="2944KNIGHT LTD logo"/><span>2944KNIGHT<small>LIMITED</small></span></a>}
+function Brand(){return <a className="brand" href="#home"><img className="brand-logo" src="./knight%20logo.png" alt="2944KNIGHT LTD logo"/><span>2944KNIGHT<small>LIMITED</small></span></a>}
 
 export default function App() {
   const [menuOpen,setMenuOpen]=useState(false), [loginOpen,setLoginOpen]=useState(false);
