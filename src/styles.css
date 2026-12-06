@@ -111,3 +111,5 @@
 .media-manager-panel h4 { margin: 26px 0 12px; }
 .media-review-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 @media (max-width: 600px) { .media-link-grid { grid-template-columns: 1fr; } .media-manager-panel { padding: 18px; } .media-review-actions { width: 100%; } }
+
+.form-help { display: block; margin-top: -10px; color: var(--muted, #aaa); font-size: .82rem; line-height: 1.5; }
