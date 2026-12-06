@@ -1,4 +1,4 @@
-name: Deploy 2944KNIGHT website to GitHub Pages
+name: Deploy 2944KNIGHT website to GitHub Pages # production site
 
 on:
   push:
