@@ -163,3 +163,6 @@
 .ebook-card .content-card-body>strong{display:block;color:var(--accent);font-size:12px;margin:7px 0}
 .ebook-card .content-card-body>a{margin-top:14px}
 @media(max-width:600px){.service-booking-form{padding:16px}.service-booking-form .form-grid{grid-template-columns:1fr}}
+
+.workspace-head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){.workspace-head-actions{width:100%}.workspace-head-actions>*{flex:1;justify-content:center}}
