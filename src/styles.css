@@ -95,3 +95,19 @@
 /* Dedicated public team directory page */
 .team-directory-page{min-height:72vh;padding:95px 12vw 110px;background:linear-gradient(135deg,#101014,#191619)}.team-directory-page>h1{font:600 clamp(42px,6vw,76px)/1.08 Manrope,sans-serif;letter-spacing:-3px;margin:24px 0}.team-directory-intro{max-width:680px;color:var(--muted);line-height:1.9;font-size:15px;margin-bottom:42px}.team-directory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.team-profile-card{border:1px solid var(--line);background:#ffffff08;overflow:hidden}.team-profile-card>img,.team-photo-placeholder{width:100%;height:290px;object-fit:cover;display:grid;place-items:center;background:#252126;color:var(--accent)}.team-profile-info{padding:22px}.team-profile-info h2{font:600 21px Manrope;margin:0 0 9px;letter-spacing:-.5px}.team-profile-info strong{display:block;color:var(--accent);font-size:13px}.team-profile-info span{display:block;color:var(--muted);font-size:12px;margin-top:7px}.team-profile-info p{font-size:13px;line-height:1.8;color:#c7c0b8}.team-back-link{display:inline-flex;margin-top:35px}
 @media(max-width:760px){.team-directory-page{padding:70px 7vw}.team-directory-grid{grid-template-columns:1fr}.team-profile-card>img,.team-photo-placeholder{height:260px}}
+
+
+/* External video and portfolio links */
+.media-section > div { min-width: 0; }
+.media-link-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-top: 28px; }
+.media-link-card { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 190px; padding: 22px; border: 1px solid rgba(210,174,105,.22); border-radius: 16px; background: rgba(255,255,255,.025); }
+.media-link-card h3 { margin: 0; }
+.media-link-card p { margin: 0; color: var(--muted, #aaa); }
+.media-link-meta { color: var(--gold, #c9a66b); font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; }
+.media-link-card a, .media-manager-panel a { display: inline-flex; align-items: center; gap: 7px; color: var(--gold, #d4b477); text-decoration: none; font-weight: 600; margin-top: auto; }
+.media-manager-panel { margin: 26px 0; padding: clamp(20px, 3vw, 34px); border: 1px solid rgba(210,174,105,.24); border-radius: 18px; background: rgba(255,255,255,.025); }
+.media-manager-panel h3 { margin: 8px 0; }
+.media-manager-panel > div > p { max-width: 760px; color: var(--muted, #aaa); }
+.media-manager-panel h4 { margin: 26px 0 12px; }
+.media-review-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+@media (max-width: 600px) { .media-link-grid { grid-template-columns: 1fr; } .media-manager-panel { padding: 18px; } .media-review-actions { width: 100%; } }
