@@ -153,3 +153,13 @@
 .applicant-photo-preview.square{aspect-ratio:1/1}
 .applicant-photo-preview.circle{aspect-ratio:1/1;border-radius:50%;width:150px}
 @media(max-width:760px){.standalone-page,.home-directory{padding:70px 7vw}.home-directory-grid{grid-template-columns:1fr}.standalone-page>h1,.home-directory>h2{letter-spacing:-1.5px}.team-photo.portrait,.team-photo-placeholder.portrait{height:280px}}
+
+
+/* Event service enquiry form and digital books */
+.service-booking-form{display:grid;gap:18px;max-width:850px;margin-top:32px;padding:25px;border:1px solid var(--line);background:#ffffff05}
+.service-booking-form label{display:grid;gap:8px;font-size:12px;color:#d6d1ca}
+.service-booking-form input,.service-booking-form select,.service-booking-form textarea{width:100%;padding:13px;background:#101014;border:1px solid var(--line);color:#fff;font:inherit;min-width:0}
+.service-booking-form textarea{resize:vertical;min-height:100px}
+.ebook-card .content-card-body>strong{display:block;color:var(--accent);font-size:12px;margin:7px 0}
+.ebook-card .content-card-body>a{margin-top:14px}
+@media(max-width:600px){.service-booking-form{padding:16px}.service-booking-form .form-grid{grid-template-columns:1fr}}
