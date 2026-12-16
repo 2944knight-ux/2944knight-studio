@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://2944knight-ux.github.io/2944knight-studio/sitemap.xml
