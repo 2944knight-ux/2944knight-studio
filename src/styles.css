@@ -186,3 +186,30 @@
 .partner-leads-panel .workspace-resource select{max-width:190px;align-self:center}
 .partner-leads-panel .workspace-resource a{display:inline-flex;color:var(--accent);margin-top:8px}
 @media(max-width:650px){.partner-enquiry-panel{padding:18px}.partner-enquiry-form .form-grid{grid-template-columns:1fr}.partner-leads-panel{padding:15px}.partner-leads-panel .workspace-resource select{max-width:100%;width:100%}}
+
+/* Corporate profile page */
+.company-profile-page{max-width:1120px}
+.company-profile-page>h1{max-width:850px}
+.company-profile-lead{color:var(--accent)!important;font:600 18px Manrope,sans-serif;letter-spacing:.4px}
+.company-facts-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:38px 0 65px}
+.company-facts-grid article,.company-activity-grid article,.company-purpose-grid article,.company-roadmap article{border:1px solid var(--line);background:#ffffff06;padding:22px;min-width:0}
+.company-facts-grid article span,.company-roadmap article span{display:block;color:var(--accent);font-size:9px;letter-spacing:1.7px;margin-bottom:12px}
+.company-facts-grid article strong{font:600 14px Manrope,sans-serif;line-height:1.5}
+.company-profile-block{padding:55px 0;border-top:1px solid var(--line)}
+.company-profile-block>h2,.company-profile-contact h2{font-size:clamp(30px,4vw,48px);letter-spacing:-1.8px;margin:18px 0 25px}
+.company-purpose-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+.company-purpose-grid h2{font:600 25px Manrope,sans-serif;letter-spacing:-.8px;margin:0 0 15px}
+.company-purpose-grid p,.company-activity-grid p,.company-project-list p,.company-roadmap p,.company-profile-block>p,.company-profile-contact p{color:var(--muted);font-size:13px;line-height:1.85;margin:0}
+.company-activity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:25px}
+.company-activity-grid strong,.company-project-list strong{display:block;font:600 15px Manrope,sans-serif;margin-bottom:10px}
+.company-project-list{display:grid;gap:0;margin:22px 0}
+.company-project-list article{display:grid;grid-template-columns:minmax(220px,.8fr) 1.2fr;gap:25px;padding:21px 0;border-bottom:1px solid var(--line)}
+.company-project-list article>div span{display:block;color:var(--accent);font-size:10px;line-height:1.5}
+.company-profile-note{font-size:11px!important;color:#aaa39a!important;margin:15px 0 22px!important}
+.company-roadmap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:25px}
+.company-transparency{background:linear-gradient(110deg,#201b18aa,#11111555);padding:35px;margin-top:10px;border:1px solid #d5a76c35}
+.company-transparency>p{margin:14px 0}
+.company-transparency .primary-btn{margin-top:15px}
+.company-profile-contact{display:flex;justify-content:space-between;align-items:center;gap:25px;padding:35px 0;border-top:1px solid var(--line)}
+.company-profile-contact p{max-width:620px}
+@media(max-width:760px){.company-facts-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:28px 0 42px}.company-purpose-grid,.company-activity-grid,.company-roadmap{grid-template-columns:1fr}.company-profile-block{padding:38px 0}.company-project-list article{grid-template-columns:1fr;gap:8px}.company-transparency{padding:23px}.company-profile-contact{align-items:flex-start;flex-direction:column}}
