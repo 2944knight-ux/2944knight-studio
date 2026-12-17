@@ -40,7 +40,7 @@ export default function App() {
   const [workspaceNoteForm,setWorkspaceNoteForm]=useState({department:"Film Production Department",title:"",note:"",visibility:"internal"});
   const [workspaceDocForm,setWorkspaceDocForm]=useState({title:"",description:"",visibility:"internal"}),[workspaceFile,setWorkspaceFile]=useState(null),[workspaceBusy,setWorkspaceBusy]=useState(false);
   const [sharedProjectDocs,setSharedProjectDocs]=useState([]),[sharedProjectNotes,setSharedProjectNotes]=useState([]);
-  const [taskForm,setTaskForm]=useState({title:"",description:"",assigned_to:"",department:"",due_date:""});
+  const [taskForm,setTaskForm]=useState({title:"",description:"",assigned_to:"",due_date:""});
   const [form,setForm]=useState({}), [file,setFile]=useState(null), [busy,setBusy]=useState(false);
   const canManage = ["ceo","admin"].includes(profile?.role);
 
@@ -98,7 +98,7 @@ export default function App() {
     const {data,error}=await supabase.from("team_tasks").select("*").order("created_at",{ascending:false});
     if(error){setNotice(error.message);return;}
     const rows=data||[];
-    if(canManage){const {data:p}=await supabase.from("profiles").select("id,full_name,role,department").in("role",["staff","admin"]);setStaff(p||[]);}
+    if(canManage){const {data:p}=await supabase.from("profiles").select("id,full_name,role").in("role",["staff","admin"]);setStaff(p||[]);}
     const ids=[...new Set(rows.map(t=>t.assigned_to).filter(Boolean))];
     let people=[];
     if(canManage&&ids.length){const {data:p}=await supabase.from("profiles").select("id,full_name").in("id",ids);people=p||[];}
@@ -198,7 +198,7 @@ export default function App() {
 <form className="task-order-form" onSubmit={createTask}>
 <label>Order title<input required value={taskForm.title} onChange={e=>setTaskForm(v=>({...v,title:e.target.value}))} placeholder="Prepare a sponsorship proposal"/></label>
 <label>Instructions<textarea value={taskForm.description} onChange={e=>setTaskForm(v=>({...v,description:e.target.value}))}/></label>
-<label>Assign employee<select required value={taskForm.assigned_to} onChange={e=>setTaskForm(v=>({...v,assigned_to:e.target.value}))}><option value="">Choose employee</option>{staff.map(p=><option key={p.id} value={p.id}>{p.full_name} — {p.department||p.role}</option>)}</select></label>
+<label>Assign employee<select required value={taskForm.assigned_to} onChange={e=>setTaskForm(v=>({...v,assigned_to:e.target.value}))}><option value="">Choose employee</option>{staff.map(p=><option key={p.id} value={p.id}>{p.full_name}</option>)}</select></label>
 <label>Due date<input type="date" value={taskForm.due_date} onChange={e=>setTaskForm(v=>({...v,due_date:e.target.value}))}/></label>
 <button className="primary-btn" disabled={busy||!staff.length}>Send order to employee</button>
 </form>
