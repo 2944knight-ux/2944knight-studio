@@ -15,7 +15,7 @@ const serviceImages = {
   photography: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1400&q=90",
   videography: "https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?auto=format&fit=crop&w=1400&q=90",
   wedding: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=90",
-  birthday: "https://images.unsplash.com/photo-1530103862676-de8c9de?auto=format&fit=crop&w=1400&q=90",
+  birthday: "https://images.unsplash.com/photo-1530103862676-de8c9debadde?auto=format&fit=crop&w=1400&q=90",
   documentary: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=90",
   commercial: "https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?auto=format&fit=crop&w=1400&q=90"
 };
