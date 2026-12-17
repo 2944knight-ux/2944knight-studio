@@ -4,7 +4,6 @@ import { supabase, supabaseConfigured } from "./lib/supabase";
 
 const sections = [
   { key: "sponsors", label: "Sponsors", table: "sponsors", icon: Handshake, fields: [{name:"name",label:"Sponsor name",required:true},{name:"website_url",label:"Website URL",type:"url"},{name:"description",label:"Short description"}], media:"logo_url" },
-  { key: "news", label: "News", table: "company_updates", icon: Newspaper, fields: [{name:"title",label:"Headline",required:true},{name:"summary",label:"Short summary"},{name:"body",label:"Full story",type:"textarea"},{name:"source_url",label:"Source / reference link",type:"url"}], media:"image_url" },
 ];
 
 
