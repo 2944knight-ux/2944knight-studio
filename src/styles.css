@@ -213,3 +213,13 @@
 .company-profile-contact{display:flex;justify-content:space-between;align-items:center;gap:25px;padding:35px 0;border-top:1px solid var(--line)}
 .company-profile-contact p{max-width:620px}
 @media(max-width:760px){.company-facts-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:28px 0 42px}.company-purpose-grid,.company-activity-grid,.company-roadmap{grid-template-columns:1fr}.company-profile-block{padding:38px 0}.company-project-list article{grid-template-columns:1fr;gap:8px}.company-transparency{padding:23px}.company-profile-contact{align-items:flex-start;flex-direction:column}}
+
+/* Client job and service request form */
+.service-booking-form{margin-top:34px;padding:clamp(20px,4vw,38px);border:1px solid var(--line);background:linear-gradient(145deg,#ffffff08,#ffffff02);border-radius:8px}
+.service-form-intro{margin-bottom:26px}
+.service-form-intro p{max-width:760px;color:var(--muted);font-size:13px;line-height:1.8;margin:12px 0 0}
+.service-booking-form .form-grid{margin-bottom:20px}
+.service-booking-form label{display:flex;flex-direction:column;gap:9px}
+.service-booking-form input,.service-booking-form select,.service-booking-form textarea{width:100%;min-width:0}
+.service-budget-note{color:var(--muted);font-size:11px;line-height:1.7;margin:14px 0 22px}
+.service-booking-form .primary-btn{min-width:190px}
