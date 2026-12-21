@@ -3,10 +3,10 @@
 A React + Vite public company website with a cinematic 3D hero scene, Supabase authentication, role-controlled content management and an installable-web-app foundation.
 
 ## Features in this build
-- Public pages for company work, sponsors, team profiles and news.
+- Public pages for company work, sponsors, departments, team profiles, services and contact information.
 - Cinematic 3D hero scene using React Three Fiber.
 - Private sign-in and content workspace.
-- CEO and authorized administrators can publish sponsors, team members, films/projects and news.
+- CEO and authorized administrators can manage company content, projects, sponsors and team profiles.
 - Image uploads use the Supabase Storage bucket `company-public`.
 - Public visitors see only published records.
 
