@@ -27,27 +27,6 @@ function DepartmentsPage(){
     <a className="primary-btn" href="#partners">Discuss collaboration <span aria-hidden="true">↗</span></a>
   </section>;
 }
-function NewsPage({items}){
-  return <section className="additional-page">
-    <PageHeading eyebrow="2944KNIGHT LTD · NEWSROOM" title={<>Company news & <em>stories.</em></>} subtitle="Announcements, production updates, company developments and stories from our creative work."/>
-    {items.length?<div className="additional-news-grid">{items.map(item=><article className="additional-news-card" key={item.id}>
-      {item.image_url&&<img src={item.image_url} alt="" loading="lazy"/>}
-      <div className="additional-news-copy"><span className="additional-date">{item.created_at?new Date(item.created_at).toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"}):"2944KNIGHT LTD"}</span><h2>{item.title}</h2>{item.summary&&<p>{item.summary}</p>}{item.body&&<details><summary>Read story</summary><p className="additional-story-body">{item.body}</p></details>}</div>
-    </article>)}</div>:<div className="additional-empty"><h2>Our newsroom is preparing its first stories.</h2><p>Company announcements and production updates approved for publication will appear here.</p></div>}
-    <a className="outline-btn" href="#contact">Send us a story enquiry</a>
-  </section>;
-}
-function LibraryPage({items}){
-  return <section className="additional-page">
-    <PageHeading eyebrow="2944KNIGHT LTD · DIGITAL LIBRARY" title={<>Books, ideas & <em>new voices.</em></>} subtitle="Discover e-books, novels and written works shared by 2944KNIGHT LTD and approved contributors."/>
-    {items.length?<div className="additional-book-grid">{items.map(book=><article className="additional-book-card" key={book.id}>
-      {book.cover_url?<img src={book.cover_url} alt={book.title+" cover"} loading="lazy"/>:<div className="additional-book-placeholder">2944<br/>KNIGHT</div>}
-      <div><h2>{book.title}</h2>{book.author&&<span className="additional-date">By {book.author}</span>}{book.description&&<p>{book.description}</p>}{book.book_url&&<a className="primary-btn" href={book.book_url} target="_blank" rel="noreferrer">Read / download <span aria-hidden="true">↗</span></a>}</div>
-    </article>)}</div>:<div className="additional-empty"><h2>The library is growing.</h2><p>Approved e-books, novels and digital publications will be featured here as they are released.</p></div>}
-    <p className="additional-note">Only publications approved for public release are displayed. Copyright remains with the respective rights holders unless otherwise agreed in writing.</p>
-    <a className="outline-btn" href="#contact">Ask about publishing with us</a>
-  </section>;
-}
 function ContactPage(){
   return <section className="additional-page">
     <PageHeading eyebrow="2944KNIGHT LTD · RWANDA" title={<>Let's start a <em>conversation.</em></>} subtitle="Contact our team about film production, creative services, project proposals, partnerships or general enquiries."/>
@@ -70,10 +49,8 @@ function PolicyPage({type}){
     <a className="outline-btn" href="#home">Back to homepage</a>
   </section>;
 }
-export default function AdditionalPages({page,news=[],ebooks=[]}) {
+export default function AdditionalPages({page}) {
   if(page==="departments") return <DepartmentsPage/>;
-  if(page==="news") return <NewsPage items={news}/>;
-  if(page==="library") return <LibraryPage items={ebooks}/>;
   if(page==="contact") return <ContactPage/>;
   if(page==="privacy") return <PolicyPage type="privacy"/>;
   if(page==="terms") return <PolicyPage type="terms"/>;
