@@ -261,3 +261,5 @@
 
 .footer-legal{display:flex;align-items:center;gap:18px;margin-left:auto}.footer-legal a{color:var(--muted);font-size:11px;text-decoration:none}.footer-legal a:hover{color:var(--accent)}
 @media(max-width:760px){.footer-legal{margin-left:0;width:100%;order:2}}
+
+.nav{gap:clamp(10px,1.2vw,20px);font-size:12px}
