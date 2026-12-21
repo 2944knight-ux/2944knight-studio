@@ -85,14 +85,14 @@ create policy "Admins delete company images" on storage.objects for delete to au
 -- Create a basic profile for new authenticated users. New accounts are staff by default.
 create or replace function public.handle_new_company_user()
 returns trigger language plpgsql security definer set search_path = public
-as $
+as $$
 begin
   insert into public.profiles (id, full_name, role)
   values (new.id, coalesce(new.raw_user_meta_data->>'full_name',''), 'staff')
   on conflict (id) do nothing;
   return new;
 end;
-$;
+$$;
 drop trigger if exists on_auth_user_created_company_profile on auth.users;
 create trigger on_auth_user_created_company_profile
 after insert on auth.users for each row execute procedure public.handle_new_company_user();
