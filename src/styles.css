@@ -296,3 +296,10 @@
 .sponsor-visit-link:hover{text-decoration:underline;text-underline-offset:4px}
 @media(max-width:600px){.sponsor-logo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sponsor-logo-card{min-height:210px;padding:14px 10px 15px;gap:12px}.sponsor-logo-image{height:104px;min-height:104px;padding:12px}.sponsor-logo-card>strong{font-size:11px}.sponsor-logo-card>p{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.sponsor-logo-card{transition:none}.sponsor-logo-card:hover{transform:none}}
+
+
+/* Sponsor logos retain the uploaded 3:4 portrait presentation. */
+.sponsor-logo-card{min-height:0}
+.sponsor-logo-image{width:min(100%,180px);height:auto;min-height:0;aspect-ratio:3/4;padding:12px;flex:0 0 auto}
+.sponsor-logo-image img{width:100%;height:100%;object-fit:contain;object-position:center}
+@media(max-width:600px){.sponsor-logo-card{min-height:0}.sponsor-logo-image{width:min(100%,150px);height:auto;min-height:0;aspect-ratio:3/4;padding:9px}}
