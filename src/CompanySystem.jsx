@@ -1,0 +1,175 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { supabase, supabaseConfigured } from "./lib/supabase";
+import { ArrowLeft, ArrowUpRight, BarChart3, BriefcaseBusiness, Check, ChevronRight, ClipboardList, Clock3, FileText, LogOut, Plus, RefreshCw, ShieldCheck, Users } from "lucide-react";
+import "./CompanySystem.css";
+
+const DEPARTMENTS = [
+  "Executive Management",
+  "Film Production & Development",
+  "Photography & Videography",
+  "Finance & Accounting",
+  "Marketing & Communications",
+  "Partnerships & Funding",
+  "Distribution & Sales",
+  "Human Resources",
+  "Research & Business Development",
+  "Technology & Administration"
+];
+const prettyDate = value => value ? new Date(value).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}) : "No date";
+const isDone = task => ["done","completed","complete"].includes(String(task.status||"").toLowerCase());
+const statusLabel = status => ({todo:"To do",in_progress:"In progress",submitted:"Submitted",done:"Completed",manager_verified:"Manager verified",changes_requested:"Changes requested",approved:"CEO approved",rejected:"Rejected"}[status] || String(status||"Pending").replaceAll("_"," "));
+const normalizeDepartment = value => {
+  const aliases = {"Film Production":"Film Production & Development","Finance and Funding":"Finance & Accounting","Marketing and PR":"Marketing & Communications","Sponsorship and Partnerships":"Partnerships & Funding","Distribution and Film Festivals":"Distribution & Sales","Research and Opportunities":"Research & Business Development","Legal and Administration":"Technology & Administration"};
+  return aliases[value] || value;
+};
+
+export default function CompanySystem(){
+  const [session,setSession]=useState(null),[profile,setProfile]=useState(null);
+  const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[authBusy,setAuthBusy]=useState(false);
+  const [notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
+  const [tasks,setTasks]=useState([]),[reports,setReports]=useState([]),[people,setPeople]=useState([]),[dailyReports,setDailyReports]=useState([]);
+  const [selected,setSelected]=useState(""),[tab,setTab]=useState("tasks"),[reportTitle,setReportTitle]=useState(""),[reportPeriod,setReportPeriod]=useState(""),[reportBody,setReportBody]=useState("");
+  const [reviewNotes,setReviewNotes]=useState({}),[decisionNotes,setDecisionNotes]=useState({});
+  const [taskDraft,setTaskDraft]=useState({title:"",description:"",department:DEPARTMENTS[0],assigned_to:"",due_date:""});
+  const [dailyBusy,setDailyBusy]=useState(false),[dailyStatus,setDailyStatus]=useState("");
+  const role=profile?.role||"";
+  const isCEO=role==="ceo";
+  const isAdmin=role==="admin";
+  const isManager=Array.isArray(profile?.profile_roles)&&profile.profile_roles.includes("department_manager");
+  const canSeeAll=isCEO||isAdmin;
+  const ownDepartment=normalizeDepartment(profile?.department||"");
+  const activeDepartment=selected||ownDepartment||DEPARTMENTS[0];
+
+  useEffect(()=>{
+    if(!supabaseConfigured)return;
+    supabase.auth.getSession().then(({data})=>setSession(data.session||null));
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>setSession(next));
+    return ()=>subscription.unsubscribe();
+  },[]);
+  useEffect(()=>{
+    let live=true;
+    if(!session){setProfile(null);return;}
+    supabase.from("profiles").select("id,full_name,role,department,position,profile_roles").eq("id",session.user.id).single()
+      .then(({data,error})=>{if(!live)return;if(error)setNotice("Your account profile could not be loaded: "+error.message);else setProfile(data);});
+    return ()=>{live=false;};
+  },[session]);
+
+  const loadData=useCallback(async()=>{
+    if(!session||!profile)return;
+    setBusy(true);
+    const [taskResult,reportResult]=await Promise.all([
+      supabase.from("team_tasks").select("*").order("created_at",{ascending:false}).limit(500),
+      supabase.from("department_reports").select("*").order("created_at",{ascending:false}).limit(300)
+    ]);
+    if(taskResult.error)setNotice("Tasks: "+taskResult.error.message);
+    else setTasks(taskResult.data||[]);
+    if(reportResult.error)setNotice("Reports: "+reportResult.error.message);
+    else setReports(reportResult.data||[]);
+    if(canSeeAll){
+      const {data,error}=await supabase.from("profiles").select("id,full_name,department,position,role").in("role",["staff","admin","ceo"]).limit(500);
+      if(!error)setPeople(data||[]);
+      else setNotice("Team list: "+error.message);
+      const {data:daily,error:dailyError}=await supabase.from("ai_department_daily_reports").select("*").order("report_date",{ascending:false}).order("department").limit(100);
+      if(!dailyError)setDailyReports(daily||[]);
+    }
+    setBusy(false);
+  },[session,profile,canSeeAll]);
+  useEffect(()=>{loadData();},[loadData]);
+
+  const visibleDepartments=useMemo(()=>{
+    if(canSeeAll)return DEPARTMENTS;
+    if(ownDepartment)return DEPARTMENTS.filter(d=>d===ownDepartment);
+    return [];
+  },[canSeeAll,ownDepartment]);
+  const deptTasks=tasks.filter(task=>normalizeDepartment(task.department)===activeDepartment);
+  const deptReports=reports.filter(report=>normalizeDepartment(report.department)===activeDepartment);
+  const deptPeople=people.filter(person=>normalizeDepartment(person.department)===activeDepartment);
+  const pendingManager=deptReports.filter(report=>report.status==="submitted");
+  const pendingCEO=deptReports.filter(report=>report.status==="manager_verified");
+  const completedTasks=deptTasks.filter(isDone).length;
+  const activeTasks=deptTasks.filter(task=>!isDone(task)).length;
+
+  async function signIn(event){
+    event.preventDefault();setAuthBusy(true);setNotice("");
+    const {data,error}=await supabase.auth.signInWithPassword({email:email.trim(),password});
+    setAuthBusy(false);
+    if(error){setNotice(error.message);return;}
+    setSession(data.session);setPassword("");
+  }
+  async function signOut(){await supabase.auth.signOut();setSession(null);setProfile(null);setSelected("");}
+  async function submitReport(event){
+    event.preventDefault();
+    if(!profile?.department){setNotice("Your account needs a department assigned by the CEO before submitting a report.");return;}
+    setBusy(true);
+    const {error}=await supabase.from("department_reports").insert({employee_id:session.user.id,department:profile.department,title:reportTitle.trim(),reporting_period:reportPeriod.trim()||null,report_body:reportBody.trim(),status:"submitted"});
+    setBusy(false);
+    if(error){setNotice("Report was not submitted: "+error.message);return;}
+    setReportTitle("");setReportPeriod("");setReportBody("");setNotice("Your department report has been submitted to your department manager.");await loadData();
+  }
+  async function managerReview(report,status){
+    if(!isManager){setNotice("Only the department manager can verify this report.");return;}
+    const {error}=await supabase.from("department_reports").update({status,manager_review_note:reviewNotes[report.id]||null,manager_reviewed_by:session.user.id,manager_reviewed_at:new Date().toISOString()}).eq("id",report.id);
+    if(error){setNotice(error.message);return;}
+    setNotice(status==="manager_verified"?"Report verified and sent to the CEO.":"Report returned to the employee for changes.");await loadData();
+  }
+  async function ceoDecision(report,status){
+    if(!isCEO){setNotice("Only the CEO can make the final report decision.");return;}
+    const {error}=await supabase.from("department_reports").update({status,ceo_decision_note:decisionNotes[report.id]||null,ceo_decided_by:session.user.id,ceo_decided_at:new Date().toISOString()}).eq("id",report.id);
+    if(error){setNotice(error.message);return;}
+    setNotice(status==="approved"?"Report approved by the CEO.":status==="rejected"?"Report rejected.":"Report returned for changes.");await loadData();
+  }
+  async function createTask(event){
+    event.preventDefault();
+    if(!canSeeAll){setNotice("Only CEO or authorised administrators can create and assign company tasks.");return;}
+    const {error}=await supabase.from("team_tasks").insert({...taskDraft,assigned_to:taskDraft.assigned_to||null,due_date:taskDraft.due_date||null,created_by:session.user.id,status:"todo",approval_status:"not_submitted"});
+    if(error){setNotice("Task was not created: "+error.message);return;}
+    setTaskDraft({title:"",description:"",department:activeDepartment,assigned_to:"",due_date:""});setNotice("Task assigned to the department.");await loadData();
+  }
+  async function runDaily(){
+    if(!isCEO){setDailyStatus("Only the CEO can generate the company-wide daily report.");return;}
+    setDailyBusy(true);setDailyStatus("Preparing reports from the saved company records…");
+    const {data,error}=await supabase.functions.invoke("run-daily-department-reports",{body:{}});
+    setDailyBusy(false);
+    if(error){setDailyStatus(error.message||"Daily report generation failed.");return;}
+    setDailyStatus((data?.reports_saved||0)+" department reports saved for "+(data?.report_date||"today")+".");
+    await loadData();
+  }
+
+  if(!supabaseConfigured)return <section className="cs-page"><div className="cs-auth-card"><h1>Company <em>System</em></h1><p>Connect the Supabase project URL and publishable key to the website hosting environment to access the company workspace.</p></div></section>;
+  if(!session)return <section className="cs-page"><div className="cs-auth-card"><div className="cs-kicker">2944KNIGHT LTD · SECURE WORKSPACE</div><h1>Company <em>System.</em></h1><p>Sign in with your authorised company account to open your department, tasks and reports.</p><form onSubmit={signIn}><label>Email address<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="cs-primary" disabled={authBusy}>{authBusy?"Signing in…":"Sign in to company system"}</button></form>{notice&&<p className="cs-notice">{notice}</p>}<a className="cs-back" href="#home">Back to public website</a></div></section>;
+  if(!profile)return <section className="cs-page"><div className="cs-auth-card"><h1>Loading <em>workspace…</em></h1><p>Checking your company role and department.</p></div></section>;
+  if(!canSeeAll&&!ownDepartment)return <section className="cs-page"><div className="cs-auth-card"><h1>Department <em>not assigned.</em></h1><p>Your company account is active, but the CEO must assign you to a department before you can open department workspaces.</p><button className="cs-secondary" onClick={signOut}>Sign out</button></div></section>;
+
+  return <main className="cs-page">
+    <header className="cs-topbar"><a className="cs-brand" href="#home">2944KNIGHT <span>COMPANY SYSTEM</span></a><div className="cs-user"><span>{profile.full_name||session.user.email}<small>{isCEO?"CEO":isAdmin?"Administrator":isManager?"Department Manager":"Staff"} · {profile.department||"All departments"}</small></span><button onClick={signOut}><LogOut size={15}/> Sign out</button></div></header>
+    <section className="cs-heading"><div><div className="cs-kicker">INTERNAL OPERATIONS · DEPARTMENT WORKSPACES</div><h1>Company <em>Operations.</em></h1><p>Open a department to see its active tasks, team activity and reporting workflow.</p></div><button className="cs-secondary" onClick={loadData} disabled={busy}><RefreshCw size={15}/> {busy?"Refreshing…":"Refresh data"}</button></section>
+    {notice&&<div className="cs-notice" role="status">{notice}<button onClick={()=>setNotice("")}>Dismiss</button></div>}
+    <section className="cs-metrics"><article><span>DEPARTMENTS</span><strong>{visibleDepartments.length}</strong><small>Available workspaces</small></article><article><span>OPEN TASKS</span><strong>{tasks.filter(t=>!isDone(t)).length}</strong><small>Still being worked on</small></article><article><span>COMPLETED TASKS</span><strong>{tasks.filter(isDone).length}</strong><small>Marked complete</small></article><article><span>REPORTS AWAITING REVIEW</span><strong>{reports.filter(r=>r.status==="submitted"||r.status==="manager_verified").length}</strong><small>Manager or CEO action</small></article></section>
+    <section className="cs-department-grid">
+      {visibleDepartments.map((department,index)=>{
+        const rows=tasks.filter(t=>normalizeDepartment(t.department)===department),open=rows.filter(t=>!isDone(t)).length,done=rows.filter(isDone).length,reportCount=reports.filter(r=>normalizeDepartment(r.department)===department).length;
+        return <button className={"cs-department-card"+(activeDepartment===department?" selected":"")} key={department} onClick={()=>{setSelected(department);setTab("tasks");}}>
+          <span className="cs-dept-number">{String(index+1).padStart(2,"0")}</span><span className="cs-dept-icon"><BriefcaseBusiness size={19}/></span><strong>{department}</strong><small>{open} active tasks · {done} completed · {reportCount} reports</small><span className="cs-open">Open department <ChevronRight size={15}/></span>
+        </button>;
+      })}
+    </section>
+    <section className="cs-workspace">
+      <div className="cs-workspace-heading"><div><div className="cs-kicker">DEPARTMENT WORKSPACE</div><h2>{activeDepartment}</h2><p>{deptPeople.length} team members · {activeTasks} active tasks · {completedTasks} completed tasks</p></div><span className="cs-status-pill"><span/> LIVE WORKSPACE</span></div>
+      <div className="cs-tabs"><button className={tab==="tasks"?"active":""} onClick={()=>setTab("tasks")}><ClipboardList size={15}/> Tasks ({deptTasks.length})</button><button className={tab==="reports"?"active":""} onClick={()=>setTab("reports")}><FileText size={15}/> Reports ({deptReports.length})</button>{canSeeAll&&<button className={tab==="team"?"active":""} onClick={()=>setTab("team")}><Users size={15}/> Team ({deptPeople.length})</button>}{isCEO&&<button className={tab==="daily"?"active":""} onClick={()=>setTab("daily")}><BarChart3 size={15}/> Daily reports</button>}</div>
+      {tab==="tasks"&&<div className="cs-panel">
+        {canSeeAll&&<form className="cs-task-form" onSubmit={createTask}><h3><Plus size={17}/> Assign a department task</h3><div className="cs-form-grid"><label>Task title<input required value={taskDraft.title} onChange={e=>setTaskDraft(v=>({...v,title:e.target.value}))} placeholder="What must be done?"/></label><label>Department<select value={taskDraft.department} onChange={e=>setTaskDraft(v=>({...v,department:e.target.value}))}>{DEPARTMENTS.map(d=><option key={d}>{d}</option>)}</select></label><label>Assign to<select value={taskDraft.assigned_to} onChange={e=>setTaskDraft(v=>({...v,assigned_to:e.target.value}))}><option value="">Department queue (unassigned)</option>{people.filter(p=>normalizeDepartment(p.department)===taskDraft.department).map(p=><option key={p.id} value={p.id}>{p.full_name||p.id}</option>)}</select></label><label>Due date<input type="date" value={taskDraft.due_date} onChange={e=>setTaskDraft(v=>({...v,due_date:e.target.value}))}/></label></div><label>Instructions<textarea rows="2" value={taskDraft.description} onChange={e=>setTaskDraft(v=>({...v,description:e.target.value}))} placeholder="Expected work and deliverable"/></label><button className="cs-primary" disabled={busy}>Create task</button></form>}
+        {deptTasks.length?deptTasks.map(task=><article className="cs-task-row" key={task.id}><div className="cs-task-status"><span className={"cs-dot "+(isDone(task)?"done":task.status==="in_progress"?"progress":"pending")}/></div><div className="cs-task-main"><strong>{task.title}</strong>{task.description&&<p>{task.description}</p>}<small>{task.assigned_to?(people.find(p=>p.id===task.assigned_to)?.full_name||"Assigned team member"):"Department queue"} · Due {prettyDate(task.due_date)}</small>{task.employee_notes&&<blockquote>{task.employee_notes}</blockquote>}{task.review_feedback&&<p className="cs-warning">Review feedback: {task.review_feedback}</p>}</div><span className={"cs-task-badge "+(isDone(task)?"done":"")}>{statusLabel(task.status)}</span></article>):<div className="cs-empty"><ClipboardList size={24}/><strong>No tasks recorded for this department yet.</strong><span>Tasks assigned to the department will appear here.</span></div>}
+      </div>}
+      {tab==="reports"&&<div className="cs-panel">
+        {!canSeeAll&&<form className="cs-report-form" onSubmit={submitReport}><h3>Submit your department report</h3><p>Your report goes first to the department manager, then to the CEO after verification.</p><label>Report title<input required minLength="3" maxLength="180" value={reportTitle} onChange={e=>setReportTitle(e.target.value)} placeholder="Weekly production progress"/></label><label>Reporting period<input value={reportPeriod} onChange={e=>setReportPeriod(e.target.value)} placeholder="e.g. 1–7 January 2027"/></label><label>Work completed, current progress and next steps<textarea required minLength="10" maxLength="20000" rows="6" value={reportBody} onChange={e=>setReportBody(e.target.value)} placeholder="Describe completed work, tasks in progress, blockers, resources needed and planned next steps."/></label><button className="cs-primary" disabled={busy}>Submit report</button></form>}
+        {deptReports.length?deptReports.map(report=><article className="cs-report-card" key={report.id}><div className="cs-report-top"><div><strong>{report.title}</strong><small>{prettyDate(report.created_at)} · {report.reporting_period||"Period not specified"}</small></div><span className={"cs-report-status "+report.status}>{statusLabel(report.status)}</span></div><p className="cs-report-body">{report.report_body}</p>{report.manager_review_note&&<p className="cs-review-note"><b>Manager note:</b> {report.manager_review_note}</p>}{report.ceo_decision_note&&<p className="cs-review-note"><b>CEO note:</b> {report.ceo_decision_note}</p>}
+          {isManager&&report.status==="submitted"&&<div className="cs-review-actions"><textarea rows="2" placeholder="Manager review note (optional)" value={reviewNotes[report.id]||""} onChange={e=>setReviewNotes(v=>({...v,[report.id]:e.target.value}))}/><button className="cs-primary" onClick={()=>managerReview(report,"manager_verified")}><Check size={15}/> Verify and send to CEO</button><button className="cs-secondary" onClick={()=>managerReview(report,"changes_requested")}>Request changes</button></div>}
+          {isCEO&&report.status==="manager_verified"&&<div className="cs-review-actions"><textarea rows="2" placeholder="CEO decision note (optional)" value={decisionNotes[report.id]||""} onChange={e=>setDecisionNotes(v=>({...v,[report.id]:e.target.value}))}/><button className="cs-primary" onClick={()=>ceoDecision(report,"approved")}><ShieldCheck size={15}/> Approve report</button><button className="cs-secondary" onClick={()=>ceoDecision(report,"changes_requested")}>Return for changes</button><button className="cs-danger" onClick={()=>ceoDecision(report,"rejected")}>Reject</button></div>}
+        </article>):<div className="cs-empty"><FileText size={24}/><strong>No submitted reports for this department.</strong><span>Reports appear here when employees submit them.</span></div>}
+      </div>}
+      {tab==="team"&&canSeeAll&&<div className="cs-panel">{deptPeople.length?deptPeople.map(person=><article className="cs-team-row" key={person.id}><div className="cs-avatar">{(person.full_name||"T").slice(0,1).toUpperCase()}</div><div><strong>{person.full_name||"Team member"}</strong><small>{person.position||person.role} · {person.department}</small></div><span>{person.role}</span></article>):<div className="cs-empty"><Users size={24}/><strong>No team members assigned to this department.</strong></div>}</div>}
+      {tab==="daily"&&isCEO&&<div className="cs-panel"><div className="cs-daily-action"><div><h3>Company-wide daily department reports</h3><p>Builds one operational report for each department from current saved company records.</p></div><button className="cs-primary" onClick={runDaily} disabled={dailyBusy}><RefreshCw size={15}/> {dailyBusy?"Generating…":"Generate all department reports"}</button></div>{dailyStatus&&<p className="cs-notice">{dailyStatus}</p>}{dailyReports.filter(r=>normalizeDepartment(r.department)===activeDepartment).map(r=><article className="cs-report-card" key={r.id}><div className="cs-report-top"><div><strong>{r.headline}</strong><small>{prettyDate(r.report_date)}</small></div><span className="cs-report-status approved">System report</span></div><pre>{r.report}</pre></article>)}{!dailyReports.some(r=>normalizeDepartment(r.department)===activeDepartment)&&<div className="cs-empty"><BarChart3 size={24}/><strong>No daily report saved for this department yet.</strong><span>Generate all department reports to populate this section.</span></div>}</div>}
+    </section>
+    <footer className="cs-footer"><span>2944KNIGHT LTD · Internal company operations</span><a href="#home">Public website <ArrowUpRight size={14}/></a></footer>
+  </main>;
+}
