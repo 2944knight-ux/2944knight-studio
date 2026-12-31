@@ -257,3 +257,11 @@
 .project-poster-frame img{display:block;width:100%;height:100%;max-height:520px;object-fit:contain;object-position:center}
 .service-activity-card img{opacity:.92}
 @media(max-width:650px){.project-catalog-card{grid-template-columns:1fr;min-height:0}.project-catalog-card .content-card-body{grid-column:1;grid-row:2;padding:22px}.project-poster-frame{grid-column:1;grid-row:1;min-height:0;height:clamp(300px,110vw,520px);border-left:0;border-bottom:1px solid var(--line);padding:14px}.project-poster-frame img{max-height:100%;width:100%;object-fit:contain}.project-catalog-card h3{font-size:27px}}
+
+
+/* Partnership applications: private logo intake and CEO-only publishing */
+.partner-logo-upload{display:grid;gap:8px;margin:14px 0;padding:16px;border:1px solid #6f592d;border-radius:12px;background:linear-gradient(135deg,#17130c,#0d0d0d);color:#e7d5ae}
+.partner-logo-upload input[type=file]{width:100%;padding:12px;border:1px dashed #8f7440;border-radius:8px;background:#090909;color:#eee}
+.partner-logo-upload small{color:#aaa08d;font-size:12px;line-height:1.5}
+.partner-logo-selected{color:#e7c879!important}
+.required-mark{display:inline-block;margin-left:7px;padding:3px 7px;border:1px solid #92733c;border-radius:20px;color:#e9c66e;font-size:10px;text-transform:uppercase;letter-spacing:.6px}
