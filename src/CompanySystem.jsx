@@ -106,7 +106,21 @@ export default function CompanySystem(){
     if(error){setNotice("Report was not submitted: "+error.message);return;}
     setReportTitle("");setReportPeriod("");setReportBody("");setNotice("Your department report has been submitted to your department manager.");await loadData();
   }
-  async function resubmitReport(report){\n    const body=(resubmissionNotes[report.id]||"").trim();\n    if(body.length<10){setNotice("Please provide at least 10 characters of updated report content.");return;}\n    const {error}=await supabase.from("department_reports").update({report_body:body,status:"submitted",manager_review_note:null,manager_reviewed_by:null,manager_reviewed_at:null}).eq("id",report.id);\n    if(error){setNotice("Report could not be resubmitted: "+error.message);return;}\n    setResubmissionNotes(v=>({...v,[report.id]:""}));setNotice("Updated report resubmitted to your department manager.");await loadData();\n  }\n  async function updateEmployeeTask(task,status){\n    const notes=taskNotes[task.id]??task.employee_notes??"";\n    const patch={status,employee_notes:notes,approval_status:status==="submitted"?"pending_review":"not_submitted",submitted_at:status==="submitted"?new Date().toISOString():task.submitted_at};\n    const {error}=await supabase.from("team_tasks").update(patch).eq("id",task.id);\n    if(error){setNotice("Task update failed: "+error.message);return;}\n    setNotice(status==="submitted"?"Task submitted for manager/CEO review.":"Task progress saved.");await loadData();\n  }\n  async function managerReview(report,status){
+  async function resubmitReport(report){
+    const body=(resubmissionNotes[report.id]||"").trim();
+    if(body.length<10){setNotice("Please provide at least 10 characters of updated report content.");return;}
+    const {error}=await supabase.from("department_reports").update({report_body:body,status:"submitted",manager_review_note:null,manager_reviewed_by:null,manager_reviewed_at:null}).eq("id",report.id);
+    if(error){setNotice("Report could not be resubmitted: "+error.message);return;}
+    setResubmissionNotes(v=>({...v,[report.id]:""}));setNotice("Updated report resubmitted to your department manager.");await loadData();
+  }
+  async function updateEmployeeTask(task,status){
+    const notes=taskNotes[task.id]??task.employee_notes??"";
+    const patch={status,employee_notes:notes,approval_status:status==="submitted"?"pending_review":"not_submitted",submitted_at:status==="submitted"?new Date().toISOString():task.submitted_at};
+    const {error}=await supabase.from("team_tasks").update(patch).eq("id",task.id);
+    if(error){setNotice("Task update failed: "+error.message);return;}
+    setNotice(status==="submitted"?"Task submitted for manager/CEO review.":"Task progress saved.");await loadData();
+  }
+  async function managerReview(report,status){
     if(!isManager){setNotice("Only the department manager can verify this report.");return;}
     const {error}=await supabase.from("department_reports").update({status,manager_review_note:reviewNotes[report.id]||null,manager_reviewed_by:session.user.id,manager_reviewed_at:new Date().toISOString()}).eq("id",report.id);
     if(error){setNotice(error.message);return;}
