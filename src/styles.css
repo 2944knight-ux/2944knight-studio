@@ -303,3 +303,13 @@
 .sponsor-logo-image{width:min(100%,180px);height:auto;min-height:0;aspect-ratio:3/4;padding:12px;flex:0 0 auto}
 .sponsor-logo-image img{width:100%;height:100%;object-fit:contain;object-position:center}
 @media(max-width:600px){.sponsor-logo-card{min-height:0}.sponsor-logo-image{width:min(100%,150px);height:auto;min-height:0;aspect-ratio:3/4;padding:9px}}
+
+
+/* Sponsor logos use the same clean 3:4 image area as team profile photos — no frame or backing. */
+.sponsor-logo-card{padding:0 0 18px;gap:12px;overflow:hidden}
+.sponsor-logo-image{display:flex;width:100%;height:auto;min-height:0;aspect-ratio:3/4;padding:0;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;transform:none;overflow:hidden}
+.sponsor-logo-image:after{display:none}
+.sponsor-logo-image img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;filter:none}
+.sponsor-logo-card>strong,.sponsor-logo-card>p,.sponsor-logo-card>.sponsor-visit-link{margin-left:16px;margin-right:16px}
+.sponsor-logo-card:hover .sponsor-logo-image{transform:none}
+@media(max-width:600px){.sponsor-logo-card{padding:0 0 14px;gap:10px}.sponsor-logo-image{width:100%;height:auto;min-height:0;aspect-ratio:3/4;padding:0}.sponsor-logo-card>strong,.sponsor-logo-card>p,.sponsor-logo-card>.sponsor-visit-link{margin-left:10px;margin-right:10px}}
