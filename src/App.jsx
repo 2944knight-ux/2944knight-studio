@@ -89,11 +89,11 @@ export default function App() {
     setAiApprovals(data||[]);
   }
   async function runAiDepartments(){
-    setAiBusy(true);setAiStatus("Department workflows are processing queued project checklists without paid AI.");
+    setAiBusy(true);setAiStatus("AI departments are preparing project-specific work packages and internal tasks…");
     const {data,error}=await supabase.functions.invoke("run-ai-departments",{body:{}});
     setAiBusy(false);
     if(error){setAiStatus(error.message||"Could not run AI departments.");return;}
-    setAiStatus(data?.notice||("Processed "+(data?.processed||0)+" department jobs using built-in workflows. No live web research was performed."));
+    const outcomes=Array.isArray(data?.outcomes)?data.outcomes:[];const aiCount=outcomes.filter(x=>x.mode==="gemini_ai").length;const fallbackCount=outcomes.filter(x=>x.mode!=="gemini_ai").length;setAiStatus((data?.notice||"Department work completed.")+" AI-generated: "+aiCount+"; fallback/manual-review packages: "+fallbackCount+".");
     await loadAiApprovals();
   }
   async function reviewAiApproval(item,status){
