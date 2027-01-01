@@ -28,7 +28,7 @@ export default function CompanySystem(){
   const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[authBusy,setAuthBusy]=useState(false);
   const [notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
   const [tasks,setTasks]=useState([]),[reports,setReports]=useState([]),[people,setPeople]=useState([]),[dailyReports,setDailyReports]=useState([]);
-  const [opportunities,setOpportunities]=useState([]),[applicationPackages,setApplicationPackages]=useState([]),[packageOpportunity,setPackageOpportunity]=useState(""),[packageProject,setPackageProject]=useState(""),[packageBusy,setPackageBusy]=useState(false);
+  const [opportunities,setOpportunities]=useState([]),[applicationPackages,setApplicationPackages]=useState([]),[packageEvents,setPackageEvents]=useState([]),[packageOpportunity,setPackageOpportunity]=useState(""),[packageProject,setPackageProject]=useState(""),[packageMode,setPackageMode]=useState("manual"),[packageBusy,setPackageBusy]=useState(false);
   const [selected,setSelected]=useState(""),[tab,setTab]=useState("tasks"),[reportTitle,setReportTitle]=useState(""),[reportPeriod,setReportPeriod]=useState(""),[reportBody,setReportBody]=useState("");
   const [reviewNotes,setReviewNotes]=useState({}),[decisionNotes,setDecisionNotes]=useState({}),[resubmissionNotes,setResubmissionNotes]=useState({}),[taskNotes,setTaskNotes]=useState({});
   const [taskDraft,setTaskDraft]=useState({title:"",description:"",department:DEPARTMENTS[0],assigned_to:"",due_date:""});
@@ -67,9 +67,10 @@ export default function CompanySystem(){
     if(reportResult.error)setNotice("Reports: "+reportResult.error.message);
     else setReports(reportResult.data||[]);
     if(isCEO){
-      const [opResult,pkgResult]=await Promise.all([supabase.from("opportunities").select("*").order("created_at",{ascending:false}).limit(300),supabase.from("funding_application_packages").select("*").order("created_at",{ascending:false}).limit(300)]);
+      const [opResult,pkgResult,eventResult]=await Promise.all([supabase.from("opportunities").select("*").order("created_at",{ascending:false}).limit(300),supabase.from("funding_application_packages").select("*").order("created_at",{ascending:false}).limit(300),supabase.from("funding_application_package_events").select("*").order("created_at",{ascending:false}).limit(500)]);
       if(!opResult.error)setOpportunities(opResult.data||[]);else setNotice("Opportunities: "+opResult.error.message);
       if(!pkgResult.error)setApplicationPackages(pkgResult.data||[]);else setNotice("Application packages: "+pkgResult.error.message);
+      if(!eventResult.error)setPackageEvents(eventResult.data||[]);else setNotice("Application history: "+eventResult.error.message);
     }
     if(canSeeAll){
       const {data,error}=await supabase.from("profiles").select("id,full_name,department,position,role").in("role",["staff","admin","ceo"]).limit(500);
@@ -150,10 +151,10 @@ export default function CompanySystem(){
     if(!isCEO||!packageOpportunity||!packageProject.trim())return;
     setPackageBusy(true);
     const docs=["Funder application form and tailored answers","Company profile and registration documents","Project synopsis / treatment / script or proposal","Producer and director biographies / CVs","Portfolio, showreel and previous work","Detailed project budget and financing plan","Production schedule and implementation plan","Team biographies and letters of commitment","Distribution, audience and impact plan","Required declarations, signatures and supporting letters"].map((title,index)=>({id:index+1,title,draft:"",status:"not_started"}));
-    const {error}=await supabase.from("funding_application_packages").insert({opportunity_id:packageOpportunity,created_by:session.user.id,project_name:packageProject.trim(),status:"preparing",requirements:[],documents:docs,missing_information:[]});
+    const {error}=await supabase.from("funding_application_packages").insert({opportunity_id:packageOpportunity,created_by:session.user.id,project_name:packageProject.trim(),status:"preparing",submission_mode:packageMode,submission_status:"not_ready",funder_decision:"pending",application_url:opportunities.find(o=>o.id===packageOpportunity)?.application_url||opportunities.find(o=>o.id===packageOpportunity)?.source_url||null,requirements:[],documents:docs,missing_information:[]});
     setPackageBusy(false);
     if(error){setNotice("Application workspace could not be created: "+error.message);return;}
-    setPackageProject("");setPackageOpportunity("");setNotice("Application preparation workspace created.");await loadData();
+    setPackageProject("");setPackageOpportunity("");setPackageMode("manual");setNotice("Application preparation workspace created and saved in the private Company System.");await loadData();
   }
   async function saveApplicationPackage(pkg,patch){
     if(!isCEO)return;
