@@ -28,7 +28,7 @@ export default function CompanySystem(){
   const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[authBusy,setAuthBusy]=useState(false);
   const [notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
   const [tasks,setTasks]=useState([]),[reports,setReports]=useState([]),[people,setPeople]=useState([]),[dailyReports,setDailyReports]=useState([]);
-  const [opportunities,setOpportunities]=useState([]),[applicationPackages,setApplicationPackages]=useState([]),[packageEvents,setPackageEvents]=useState([]),[packageOpportunity,setPackageOpportunity]=useState(""),[packageProject,setPackageProject]=useState(""),[packageMode,setPackageMode]=useState("manual"),[packageBusy,setPackageBusy]=useState(false);
+  const [opportunities,setOpportunities]=useState([]),[applicationPackages,setApplicationPackages]=useState([]),[packageEvents,setPackageEvents]=useState([]),[packageOpportunity,setPackageOpportunity]=useState(""),[packageProject,setPackageProject]=useState(""),[packageMode,setPackageMode]=useState("manual"),[packageBusy,setPackageBusy]=useState(false),[preparingPackageId,setPreparingPackageId]=useState("");
   const [selected,setSelected]=useState(""),[tab,setTab]=useState("tasks"),[reportTitle,setReportTitle]=useState(""),[reportPeriod,setReportPeriod]=useState(""),[reportBody,setReportBody]=useState("");
   const [reviewNotes,setReviewNotes]=useState({}),[decisionNotes,setDecisionNotes]=useState({}),[resubmissionNotes,setResubmissionNotes]=useState({}),[taskNotes,setTaskNotes]=useState({});
   const [taskDraft,setTaskDraft]=useState({title:"",description:"",department:DEPARTMENTS[0],assigned_to:"",due_date:""});
@@ -162,6 +162,16 @@ export default function CompanySystem(){
     if(error){setNotice("Application package update failed: "+error.message);return;}
     setNotice("Application package saved.");await loadData();
   }
+  async function prepareApplicationWithAI(pkg){
+    if(!isCEO)return;
+    setPreparingPackageId(pkg.id);setNotice("AI is reviewing the saved opportunity and preparing tailored draft documents…");
+    const {data,error}=await supabase.functions.invoke("prepare-funding-application",{body:{package_id:pkg.id}});
+    setPreparingPackageId("");
+    if(error){setNotice("AI preparation failed: "+(data?.error||error.message));return;}
+    if(data?.error){setNotice(data.error);return;}
+    setNotice("AI application drafts saved. Review missing information and every document before approval.");
+    await loadData();
+  }
   async function approveApplicationPackage(pkg){
     if(!isCEO)return;
     const docs=Array.isArray(pkg.documents)?pkg.documents:[];
@@ -250,8 +260,10 @@ export default function CompanySystem(){
             </details>
             <label>Internal / CEO notes<textarea rows="2" defaultValue={pkg.internal_notes||""} placeholder="Verified notes, clarifications and internal actions." onBlur={e=>{if(e.target.value!==(pkg.internal_notes||""))saveApplicationPackage(pkg,{internal_notes:e.target.value});}}/></label>
             <label>Funder submission reference<input defaultValue={pkg.confirmation_reference||""} placeholder="Receipt or application reference" onBlur={e=>{if(e.target.value!==(pkg.confirmation_reference||""))saveApplicationPackage(pkg,{confirmation_reference:e.target.value});}}/></label>
+            {Array.isArray(pkg.requirements)&&pkg.requirements.length>0&&<details className="cs-history"><summary>Funder requirements ({pkg.requirements.length})</summary>{pkg.requirements.map((req,i)=><div key={i}><b>{req.requirement||String(req)}</b><small>{req.evidence||"Evidence not supplied"} · {req.mandatory===false?"Optional":"Mandatory / confirm"}</small></div>)}</details>}
+            {Array.isArray(pkg.missing_information)&&pkg.missing_information.length>0&&<details className="cs-history" open><summary>Missing information ({pkg.missing_information.length})</summary>{pkg.missing_information.map((item,i)=><div key={i}><small>{item}</small></div>)}</details>}
             <div className="cs-funding-actions">
-              {pkg.status!=="approved_for_submission"&&pkg.status!=="submitted"&&pkg.funder_decision==="pending"&&<button className="cs-primary" onClick={()=>approveApplicationPackage(pkg)} disabled={complete!==docs.length}>CEO approve submission</button>}
+              {pkg.status!=="submitted"&&pkg.funder_decision==="pending"&&<button className="cs-secondary" disabled={preparingPackageId===pkg.id} onClick={()=>prepareApplicationWithAI(pkg)}>{preparingPackageId===pkg.id?"AI preparing…":"AI prepare / update documents"}</button>}\n              {pkg.status!=="approved_for_submission"&&pkg.status!=="submitted"&&pkg.funder_decision==="pending"&&<button className="cs-primary" onClick={()=>approveApplicationPackage(pkg)} disabled={complete!==docs.length}>CEO approve submission</button>}
               {pkg.status==="approved_for_submission"&&pkg.submission_mode==="manual"&&<button className="cs-primary" onClick={()=>markApplicationSubmitted(pkg,"manual")}>Record manual submission</button>}
               {pkg.status==="approved_for_submission"&&pkg.submission_mode==="automatic"&&<button className="cs-secondary" onClick={()=>markApplicationSubmitted(pkg,"manual")}>Use manual submission fallback</button>}
               {pkg.status==="submitted"&&pkg.funder_decision==="pending"&&<><button className="cs-primary" onClick={()=>recordFunderDecision(pkg,"accepted")}>Record acceptance</button><button className="cs-secondary" onClick={()=>recordFunderDecision(pkg,"changes_requested")}>Funder requested changes</button><button className="cs-danger" onClick={()=>recordFunderDecision(pkg,"rejected")}>Record rejection</button></>}
