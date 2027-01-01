@@ -162,6 +162,27 @@ export default function CompanySystem(){
     if(error){setNotice("Application package update failed: "+error.message);return;}
     setNotice("Application package saved.");await loadData();
   }
+  async function approveApplicationPackage(pkg){
+    if(!isCEO)return;
+    const docs=Array.isArray(pkg.documents)?pkg.documents:[];
+    if(!docs.length||docs.some(d=>d.status!=="complete")){setNotice("Complete and verify every required document before approving submission.");return;}
+    const {error}=await supabase.from("funding_application_packages").update({status:"approved_for_submission",submission_status:pkg.submission_mode==="automatic"?"tracking_unavailable":"approved_to_submit",approved_by:session.user.id,approved_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",pkg.id);
+    if(error){setNotice("CEO approval could not be saved: "+error.message);return;}
+    setNotice(pkg.submission_mode==="automatic"?"CEO approval saved. A tested funder-specific connector is still required before automatic submission can run. Use the manual fallback until connected.":"CEO approval saved. The application is ready for submission through the funder's official portal.");
+    await loadData();
+  }
+  async function markApplicationSubmitted(pkg,method){
+    if(!isCEO)return;
+    const {error}=await supabase.from("funding_application_packages").update({status:"submitted",submission_status:method==="automatic"?"submitted_automatic":"submitted_manual",submitted_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",pkg.id);
+    if(error){setNotice("Submission record could not be saved: "+error.message);return;}
+    setNotice("Submission recorded. Add the funder's confirmation reference and record its decision when received.");await loadData();
+  }
+  async function recordFunderDecision(pkg,decision){
+    if(!isCEO)return;
+    const {error}=await supabase.from("funding_application_packages").update({status:decision==="accepted"?"accepted":decision==="rejected"?"rejected":"changes_requested",funder_decision:decision,decision_received_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",pkg.id);
+    if(error){setNotice("Funder decision could not be saved: "+error.message);return;}
+    setNotice(decision==="accepted"?"Acceptance recorded. Review the award agreement and create the funded-project workspace before any commitment.":"Funder response recorded in the application history.");await loadData();
+  }
   async function runDaily(){
     if(!isCEO){setDailyStatus("Only the CEO can generate the company-wide daily report.");return;}
     setDailyBusy(true);setDailyStatus("Preparing reports from the saved company records…");
